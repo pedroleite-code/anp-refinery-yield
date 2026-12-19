@@ -1,0 +1,8 @@
+# VBA modules must keep CRLF line endings, or the VBA editor imports them incorrectly
+*.bas text eol=crlf
+*.cls text eol=crlf
+*.frm text eol=crlf
+
+# Excel workbooks are binary
+*.xlsm binary
+*.xlsx binary

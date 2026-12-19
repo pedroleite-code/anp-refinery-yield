@@ -30,3 +30,33 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 **Terms kept as published:** column names (`ANO`, `MÊS`, `PRODUÇÃO`, ...) and values (months `JAN` to `DEZ`, product, state and refinery names) stay in Portuguese, exactly as in the source. The only addition is a month number column (`JAN` = 1 ... `DEZ` = 12), used to build dates and sort months. All other project text is in English.
 
 **License:** the ANP publishes these files under Brazil's open data policy (Decree 8,777/2016). The ANP page does not state a license. On dados.gov.br, an older resource of the same dataset (crude processing in barrels, 1990-2019) lists Creative Commons Attribution; the record for the current files was not verified. Until it is, raw and processed data files are not redistributed in the repository or in a release; the README links to the ANP download page and credits the source.
+
+## D3 - Reading rules and refinery table (2026-12-19)
+
+**Parsing:** files are read as UTF-8 with BOM, semicolon-separated. Values use a comma as decimal separator (up to 9 decimal places, no thousands separator); processing values are integers. Values are converted without depending on the Windows regional settings. The exported history uses a dot as decimal separator, UTF-8 with BOM.
+
+**Month:** `MÊS` is kept as published (`JAN` ... `DEZ`) and a month number column is added (`JAN` = 1 ... `DEZ` = 12). Any other month text stops the load.
+
+**Keys:** one row per `ANO`, `MÊS`, `REFINARIA`, `PRODUTO` (output) and per `ANO`, `MÊS`, `REFINARIA`, `MATÉRIA PRIMA` (processing). A duplicated key stops the load. No duplicates exist from 2016 onward.
+
+**Refinery table:** the same refinery can be published under different names in the two files (`3R POTIGUAR (ex-3R POTIGUAR (ex-RPCC))` in output, `3R POTIGUAR (ex-RPCC)` in processing; the only mismatch among 18 refineries from 2016 onward). A separate lookup table maps each published name to one refinery key. The fact tables keep the names as published (D2). A refinery name not found in the lookup table stops the load.
+
+## D4 - Zeros, missing rows and series checks (2026-12-19)
+
+**Zeros** are kept as published and read as "reported as zero". From 2016 onward, 20,038 of 34,931 output rows and 2,317 of 7,011 processing rows are zero. UNIVEN is zero in both files in all 130 months and has no yield or mix; it stays in the data.
+
+**Missing rows** are not filled in. 169 output rows and 9 processing rows are absent from the files (for example, 17 in May 2025 and 15 in September 2026). In totals, a missing row counts as zero.
+
+**Incremental load:** each new ANP version is the reference. New months are appended; a changed value replaces the old one; a key present in the history and absent from the new version is removed. Every change is written to the run log with the old and new values.
+
+**Series checks:** no level break was found in 2021: the national yield stays between 1.03 and 1.09 per year. In January 2020 the share of output rows with decimal places rises from 26% to 42% (more precision, not a level change). `OUTROS ENERGÉTICOS` has no output after 2017.
+
+## D5 - Yield and mix metrics (2026-12-19)
+
+**Yield** = output volume / processed volume, both in cubic meters, with processed volume summed over all feedstocks (`PETRÓLEO NACIONAL`, `PETRÓLEO IMPORTADO`, `OUTRAS CARGAS`). It is always a ratio of sums, never an average of monthly ratios.
+
+**Yield band:** yield is shown for a refinery-year only if its annual yield is between 0.75 and 1.25 (inclusive) and its processed volume is above zero. Outside the band, the refinery-year shows mix only. Measured from 2016 onward, 150 of 180 refinery-years are in the band; the 10 largest refineries stay between 0.94 and 1.15 in every year. Out of band: Manguinhos (up to 4.43), DAX OIL from 2020, Riograndense from 2018, SSOIL in 2023-2024, REAM from 2024 (10.64 in 2025). The likely cause, not verified, is output from purchased intermediate feedstocks that are not reported as processed. Edge cases just inside the upper limit: 3R POTIGUAR 2016 (1.249), DAX OIL 2019 (1.246), RIOGRANDENSE 2017 (1.246). The current year is classified on year-to-date volumes and is reclassified at every load; a change of class is logged.
+
+**National yield** sums only in-band refinery-years (1.047 for 2016 to October 2026, against 1.056 with all refineries).
+
+**Mix** = output of a product / total output of the refinery (or group) in the period. It is defined whenever total output is above zero, in or out of the yield band.

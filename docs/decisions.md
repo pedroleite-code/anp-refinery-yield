@@ -39,7 +39,7 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 
 **Keys:** one row per `ANO`, `MÊS`, `REFINARIA`, `PRODUTO` (output) and per `ANO`, `MÊS`, `REFINARIA`, `MATÉRIA PRIMA` (processing). A duplicated key stops the load. No duplicates exist from 2016 onward.
 
-**Refinery table:** the same refinery can be published under different names in the two files (`3R POTIGUAR (ex-3R POTIGUAR (ex-RPCC))` in output, `3R POTIGUAR (ex-RPCC)` in processing; the only mismatch among 18 refineries from 2016 onward). A separate lookup table maps each published name to one refinery key. The fact tables keep the names as published (D2). A refinery name not found in the lookup table stops the load.
+**Refinery table:** the same refinery can be published under different names in the two files (`3R POTIGUAR (ex-3R POTIGUAR (ex-RPCC))` in output, `3R POTIGUAR (ex-RPCC)` in processing; the only mismatch among 18 refineries from 2016 onward). A separate lookup table maps each published name to one refinery key. The fact tables keep the names as published (D2). A refinery name not found in the lookup table stops the load. The lookup table is versioned in `data/reference/refinery_lookup.csv`. Rows before January 2016 are dropped before the lookup, so names used only before the window (such as `RLAM`, `REMAN`, `RPCC`) are not in the table.
 
 ## D4 - Zeros, missing rows and series checks (2026-12-19)
 

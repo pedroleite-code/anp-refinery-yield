@@ -1,0 +1,13 @@
+# Raw and processed data (source: ANP; see README for download)
+data/raw/
+data/processed/
+
+# Excel temporary lock files
+~$*
+
+# Secrets (none expected, kept as a safeguard)
+.env
+
+# OS files
+Thumbs.db
+desktop.ini

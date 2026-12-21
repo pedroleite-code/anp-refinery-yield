@@ -21,4 +21,17 @@ Public Function ReadUtf8File(ByVal filePath As String) As String
     stream.Close
 End Function
 
+Public Sub WriteUtf8File(ByVal filePath As String, ByVal content As String)
+    Dim stream As Object
+    
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2             ' text
+    stream.Charset = "utf-8"
+    stream.Open
+    stream.WriteText content
+    stream.SaveToFile filePath, 2
+    stream.Close
+End Sub
+
+
 

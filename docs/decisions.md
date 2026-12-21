@@ -60,3 +60,17 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 **National yield** sums only in-band refinery-years (1.047 for 2016 to October 2026, against 1.056 with all refineries).
 
 **Mix** = output of a product / total output of the refinery (or group) in the period. It is defined whenever total output is above zero, in or out of the yield band.
+
+## D6 - Incremental load design (2026-12-21)
+
+**Where the history lives:** outside the workbook, in `data/processed/` (not versioned): `history_production.csv` and `history_processing.csv`, with the same columns as the staging sheets. The workbook holds code only and is committed with empty data sheets, so the binary stays small in the Git history.
+
+**What a load does:** stage the new ANP file, validate it (D3), compare it with the current history by key (D3) and classify every key as inserted (new key), updated (same key, different value), removed (key in history, absent from the new file) or unchanged. Because the new ANP version is the reference (D4), the new history equals the validated staging; the value of the routine is the comparison and the audit trail, not the merge itself.
+
+**Comparison tolerance:** volumes are compared with an absolute tolerance of 0.000001 cubic meters, so floating-point noise from writing and reading the CSV is not reported as a revision.
+
+**Logs (in `data/processed/`, appended at every run):** `load_log.csv` with one line per run (timestamp, dataset, source file, rows staged, inserted, updated, removed, unchanged, status) and `change_log.csv` with one line per inserted, updated or removed key (timestamp, dataset, key, change type, old value, new value). A failed validation writes a run line with status `FAILED` and does not touch the history.
+
+**First load:** with no history file, every key is logged as inserted in `load_log.csv`; individual keys are not written to `change_log.csv` (about 42,000 lines with no audit value).
+
+**Exported files for Power BI:** the history CSVs are the files Power BI reads (D1). They use a dot as decimal separator and UTF-8 with BOM (D3).

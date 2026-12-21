@@ -1,6 +1,7 @@
-# Raw and processed data (source: ANP; see README for download)
+# Raw, processed and test data (source: ANP; see README for download)
 data/raw/
 data/processed/
+data/test/
 
 # Excel temporary lock files
 ~$*

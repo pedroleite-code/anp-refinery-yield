@@ -5,7 +5,7 @@ Private Const FIRST_YEAR As Long = 2016
 Private Const PRODUCTION_FILE As String = "producao-derivados-petroleo-por-refinaria-m3-1990-2025.csv"
 Private Const PROCESSING_FILE As String = "processamento-petroleo-m3-1990-2025.csv"
 
-Private Sub StageAnpFile(ByVal fileName As String, ByVal sheetName As String)
+Private Sub StageAnpFile(ByVal filePath As String, ByVal sheetName As String)
 
     Dim content As String
     Dim lines() As String
@@ -16,7 +16,7 @@ Private Sub StageAnpFile(ByVal fileName As String, ByVal sheetName As String)
     Dim outData() As Variant
     Dim monthNum As Long
     
-    content = ReadUtf8File(GetProjectRoot() & "\data\raw\" & fileName)
+    content = ReadUtf8File(filePath)
     
     lines = Split(content, vbCrLf)
     
@@ -38,7 +38,7 @@ Private Sub StageAnpFile(ByVal fileName As String, ByVal sheetName As String)
             If CLng(fields(0)) >= FIRST_YEAR Then
                 monthNum = MonthNumber(fields(1))
                 If monthNum = 0 Then
-                    Err.Raise vbObjectError + 1002, "StageAnpFile", "Unknown month '" & fields(1) & "' in line " & (i + 1) & " of " & fileName
+                    Err.Raise vbObjectError + 1002, "StageAnpFile", "Unknown month '" & fields(1) & "' in line " & (i + 1) & " of " & filePath
                 End If
                 outRow = outRow + 1
                 outData(outRow, 1) = CLng(fields(0))
@@ -59,7 +59,7 @@ Private Sub StageAnpFile(ByVal fileName As String, ByVal sheetName As String)
 End Sub
 Public Sub LoadProductionStaging()
     On Error GoTo ErrHandler
-    StageAnpFile PRODUCTION_FILE, "StgProduction"
+    StageAnpFile GetProjectRoot() & "\data\raw\" & PRODUCTION_FILE, "StgProduction"
     MsgBox "Production staging loaded.", vbInformation
     Exit Sub
 ErrHandler:
@@ -68,11 +68,22 @@ ErrHandler:
 End Sub
  Public Sub LoadProcessingStaging()
     On Error GoTo ErrHandler
-    StageAnpFile PROCESSING_FILE, "StgProcessing"
+    StageAnpFile GetProjectRoot() & "\data\raw\" & PROCESSING_FILE, "StgProcessing"
     MsgBox "Processing staging loaded.", vbInformation
     Exit Sub
 ErrHandler:
     MsgBox "Processing staging failed: " & Err.Description, vbCritical
+ End Sub
+ Public Sub LoadProductionStagingFromFile()
+    Dim filePath As Variant
+    On Error GoTo ErrHandler
+    filePath = Application.GetOpenFilename("CSV files (*.csv), *.csv", , "Select an ANP production file")
+    If filePath = False Then Exit Sub
+    StageAnpFile CStr(filePath), "StgProduction"
+    MsgBox "Production staging loaded from " & filePath, vbInformation
+    Exit Sub
+ErrHandler:
+    MsgBox "Production staging failed: " & Err.Description, vbCritical
  End Sub
 
 Private Function MonthNumber(ByVal monthText As String) As Long

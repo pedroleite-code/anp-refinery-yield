@@ -1,0 +1,34 @@
+# Test plan: incremental load
+
+The ANP publishes one cumulative file per dataset and replaces it every month, so a real "previous version" is not available for testing. The incremental load (D6) is tested with two declared variants of the production file downloaded on 2026-12-19 (`producao-derivados-petroleo-por-refinaria-m3-1990-2025.csv`, SHA-256 in D2). The variants are kept in `data/test/` and are not versioned; they can be rebuilt from the original file with the changes listed below.
+
+## Test files
+
+| File | Changes from the original file |
+| --- | --- |
+| `production_test_a_two_months_less.csv` | All rows of September and October 2026 removed (525 rows). Simulates the version published two months earlier. |
+| `production_test_b_revised.csv` | Four values changed and two rows removed (see below). Simulates revisions in a later version. |
+
+Changes in `production_test_b_revised.csv` (key: year, month, refinery, product):
+
+| Key | Original | Test file | Expected classification |
+| --- | --- | --- | --- |
+| 2020, JUN, REPLAN, ÓLEO DIESEL | 663178,541 | 663178,542 | updated (+0.001, above the tolerance) |
+| 2024, MAR, REDUC, GASOLINA A | 212962,73 | 213962,73 | updated (+1,000) |
+| 2019, JAN, UNIVEN, ÓLEO DIESEL | 0 | 15 | updated (zero to non-zero) |
+| 2025, JAN, REPAR, COQUE | 43673,44633 | 43673,4463301 | unchanged (+0.0000001, below the 0.000001 tolerance) |
+| 2022, MAI, SSOIL, SOLVENTE | 0,054 | row removed | removed |
+| 2018, AGO, REVAP, NAFTA | 117223,2485 | row removed | removed |
+
+## Test sequence and expected results
+
+All counts refer to rows from January 2016 onward (34,931 rows in the original file).
+
+| Step | History before the step | File staged | Inserted | Updated | Removed | Unchanged |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | none | test A | 34,406 | 0 | 0 | 0 |
+| 2 | test A | original | 525 | 0 | 0 | 34,406 |
+| 3 | original | test B | 0 | 3 | 2 | 34,926 |
+| 4 | test B | original | 2 | 3 | 0 | 34,926 |
+
+Step 4 restores the history to the original file: the two removed rows come back as inserted, and the three revised values return to the original as updated.

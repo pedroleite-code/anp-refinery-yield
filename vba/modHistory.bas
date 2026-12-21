@@ -4,7 +4,7 @@ Option Explicit
 Private Const PRODUCTION_HISTORY As String = "history_production.csv"
 Private Const PROCESSING_HISTORY As String = "history_processing.csv"
 
-Private Function FormatVolume(ByVal volume As Double) As String
+Public Function FormatVolume(ByVal volume As Double) As String
     Dim text As String
     text = Trim(Str(volume))
     If Left(text, 1) = "." Then text = "0" & text

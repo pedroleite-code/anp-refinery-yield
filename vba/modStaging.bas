@@ -2,12 +2,11 @@ Attribute VB_Name = "modStaging"
 Option Explicit
 
 Private Const FIRST_YEAR As Long = 2016
+Private Const PRODUCTION_FILE As String = "producao-derivados-petroleo-por-refinaria-m3-1990-2025.csv"
+Private Const PROCESSING_FILE As String = "processamento-petroleo-m3-1990-2025.csv"
 
-Public Sub LoadProductionStaging()
+Private Sub StageAnpFile(ByVal fileName As String, ByVal sheetName As String)
 
-    Dim projectRoot As String
-    Dim filePath As String
-    Dim stream As Object
     Dim content As String
     Dim lines() As String
     Dim fields() As String
@@ -16,18 +15,8 @@ Public Sub LoadProductionStaging()
     Dim outRow As Long
     Dim outData() As Variant
     Dim monthNum As Long
-
-    projectRoot = Left(ThisWorkbook.Path, InStrRev(ThisWorkbook.Path, "\") - 1)
-    filePath = projectRoot & "\data\raw\producao-derivados-petroleo-por-refinaria-m3-1990-2025.csv"
-
-    ' Read the file as UTF-8
-    Set stream = CreateObject("ADODB.Stream")
-    stream.Type = 2              ' text
-    stream.Charset = "utf-8"
-    stream.Open
-    stream.LoadFromFile filePath
-    content = stream.ReadText
-    stream.Close
+    
+    content = ReadUtf8File(GetProjectRoot() & "\data\raw\" & fileName)
     
     lines = Split(content, vbCrLf)
     
@@ -39,18 +28,17 @@ Public Sub LoadProductionStaging()
     outData(1, 3) = "MONTH_NUM"      ' added column
     outData(1, 4) = fields(2)        ' state
     outData(1, 5) = fields(3)        ' refinery
-    outData(1, 6) = fields(4)        ' product
-    outData(1, 7) = fields(5)        ' output
+    outData(1, 6) = fields(4)        ' product or feedstock
+    outData(1, 7) = fields(5)        ' volume
     outRow = 1
     
-        For i = 1 To UBound(lines)
+    For i = 1 To UBound(lines)
         If Len(lines(i)) > 0 Then
             fields = Split(lines(i), ";")
             If CLng(fields(0)) >= FIRST_YEAR Then
                 monthNum = MonthNumber(fields(1))
                 If monthNum = 0 Then
-                    MsgBox "Unknown month '" & fields(1) & "' in line " & (i + 1), vbCritical
-                    Exit Sub
+                    Err.Raise vbObjectError + 1002, "StageAnpFile", "Unknown month '" & fields(1) & "' in line " & (i + 1) & " of " & fileName
                 End If
                 outRow = outRow + 1
                 outData(outRow, 1) = CLng(fields(0))
@@ -62,14 +50,30 @@ Public Sub LoadProductionStaging()
                 outData(outRow, 7) = Val(Replace(fields(5), ",", "."))
             End If
         End If
-Next i
+    Next i
 
-    Set ws = ThisWorkbook.Worksheets("StgProduction")
+    Set ws = ThisWorkbook.Worksheets(sheetName)
     ws.Cells.ClearContents
     ws.Range("A1").Resize(outRow, 7).Value = outData
-    MsgBox (outRow - 1) & " rows loaded.", vbInformation
 
 End Sub
+Public Sub LoadProductionStaging()
+    On Error GoTo ErrHandler
+    StageAnpFile PRODUCTION_FILE, "StgProduction"
+    MsgBox "Production staging loaded.", vbInformation
+    Exit Sub
+ErrHandler:
+    MsgBox "Production staging failed: " & Err.Description, vbCritical
+    
+End Sub
+ Public Sub LoadProcessingStaging()
+    On Error GoTo ErrHandler
+    StageAnpFile PROCESSING_FILE, "StgProcessing"
+    MsgBox "Processing staging loaded.", vbInformation
+    Exit Sub
+ErrHandler:
+    MsgBox "Processing staging failed: " & Err.Description, vbCritical
+ End Sub
 
 Private Function MonthNumber(ByVal monthText As String) As Long
     Select Case monthText

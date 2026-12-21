@@ -2,9 +2,6 @@ Attribute VB_Name = "modLookup"
 Option Explicit
 
 Public Sub LoadRefineryLookup()
-    Dim projectRoot As String
-    Dim filePath As String
-    Dim stream As Object
     Dim content As String
     Dim lines() As String
     Dim fields() As String
@@ -12,17 +9,7 @@ Public Sub LoadRefineryLookup()
     Dim i As Long, j As Long
     Dim outRow As Long
 
-    projectRoot = Left(ThisWorkbook.Path, InStrRev(ThisWorkbook.Path, "\") - 1)
-    filePath = projectRoot & "\data\reference\refinery_lookup.csv"
-
-    ' Read the file as UTF-8
-    Set stream = CreateObject("ADODB.Stream")
-    stream.Type = 2              ' text
-    stream.Charset = "utf-8"
-    stream.Open
-    stream.LoadFromFile filePath
-    content = stream.ReadText
-    stream.Close
+    content = ReadUtf8File(GetProjectRoot() & "\data\reference\refinery_lookup.csv")
 
     lines = Split(content, vbCrLf)
     

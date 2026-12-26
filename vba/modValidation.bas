@@ -1,7 +1,7 @@
 Attribute VB_Name = "modValidation"
 Option Explicit
 
-Private Function LoadRefineryNames() As Object
+Public Function LoadRefineryNames() As Object
     Dim names As Object
     Dim ws As Worksheet
     Dim data As Variant

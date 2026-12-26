@@ -1,4 +1,4 @@
-# Test plan: incremental load
+# Test plan: incremental load and monthly report
 
 The ANP publishes one cumulative file per dataset and replaces it every month, so a real "previous version" is not available for testing. The incremental load (D6) is tested with two declared variants of the production file downloaded on 2026-12-19 (`producao-derivados-petroleo-por-refinaria-m3-1990-2025.csv`, SHA-256 in D2). The variants are kept in `data/test/` and are not versioned; they can be rebuilt from the original file with the changes listed below.
 
@@ -50,3 +50,14 @@ Run with `RunProductionLoad`, except step 7. Before step 1, delete `history_prod
 Step 6 also proves that steps 4 and 5 did not touch the history: its counts are only possible if the history is still the one saved in step 3. Step 7 assumes that `history_processing.csv` already holds the original file.
 
 At the end, `load_log.csv` has 7 runs and `change_log.csv` has 535 changes, plus one header line in each file.
+
+## Monthly report: expected results (D8)
+
+Run `BuildReport` with both histories holding the original files. The expected values come from an independent calculation in Python over the same two history files.
+
+| Reference month | Refineries | Total output (m3) | Change vs last year | Total processed (m3) | Total yield YTD | What the case covers |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-10 | 16 | 10,624,405.91 | +3.32% | 10,241,434 | 1.0417 | latest month; blank yield for REAM, DAX OIL and RIOGRANDENSE |
+| 2020-06 | 16 | 8,612,466.58 | +1.02% | 8,312,010 | 1.0521 | month in the middle of the history; blank yield for RIOGRANDENSE and DAX OIL |
+| 2016-01 | 16 | 9,932,057.09 | blank | 9,556,643 | 1.0353 | first month: no previous year, so every change is blank; blank yield for 3R POTIGUAR |
+| 2026-11 | none | none | none | none | none | month not published: stops with "No output in the history for 2026-11" and keeps the previous table |

@@ -86,3 +86,15 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 **Removal limit:** a load that would remove more than 0.5% of the keys in the history stops with status `FAILED`. Removing keys is legitimate (D4), but a large removal points to an incomplete or outdated file. One month is at least 0.72% of the history in both files, so loading a version one month older than the history is blocked. This share shrinks as the history grows, so the limit must be reviewed by 2032 (about 200 months of data).
 
 **Failed runs:** the history is not touched and the run line has status `FAILED`. `load_log.csv` has one more column than listed in D6, `message`, with the reason. Counts of steps that were not reached are zero.
+
+## D8 - Monthly report rules (2026-12-26)
+
+**Source:** the report reads the two history files (D6), never the staging sheets, so it only shows data that went through a successful load.
+
+**Reference month:** typed by the user in the `Panel` sheet (year and month). A month with no output in the history stops the report with an error.
+
+**Refinery table:** one line per refinery with any output or processing in the year to date, sorted by output in the month: output and processed volume in the month, change in output against the same month of the previous year, output and processed volume year to date, and yield year to date. Refineries are grouped by the key of the lookup table (D3). The change is blank when there was no output a year earlier.
+
+**Yield:** follows D5 (ratio of sums, band from 0.75 to 1.25), applied from January to the reference month. Outside the band the cell is blank. For a month before December, the value and the class can differ from the full-year ones shown in Power BI, which use all months available in the year.
+
+**Total line:** volumes add up all refineries. The yield of the total adds up only the refineries in the band, as in D5, so it is not the ratio of the two volumes shown in the same line.

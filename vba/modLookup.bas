@@ -26,6 +26,5 @@ Public Sub LoadRefineryLookup()
             outRow = outRow + 1
         End If
     Next i
-    MsgBox (outRow - 1) & " rows loaded.", vbInformation
               
 End Sub

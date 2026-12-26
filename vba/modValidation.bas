@@ -24,7 +24,7 @@ Private Function LoadRefineryNames() As Object
     Set LoadRefineryNames = names
 End Function
 
-Private Function ValidateStaging(ByVal sheetName As String) As Long
+Public Function ValidateStaging(ByVal sheetName As String) As Long
     Dim refineries As Object
     Dim keys As Object
     Dim ws As Worksheet

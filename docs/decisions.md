@@ -74,3 +74,15 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 **First load:** with no history file, every key is logged as inserted in `load_log.csv`; individual keys are not written to `change_log.csv` (about 42,000 lines with no audit value).
 
 **Exported files for Power BI:** the history CSVs are the files Power BI reads (D1). They use a dot as decimal separator and UTF-8 with BOM (D3).
+
+## D7 - Load order and safeguards (2026-12-26)
+
+**One entry point:** each dataset has a single load macro (`RunProductionLoad`, `RunProcessingLoad`). The history is written only by these macros, always after validation and comparison.
+
+**Order of a run:** check that the run log can be written, load the refinery table, stage, check the file type, validate, compare, check the removal limit, append to `change_log.csv`, save the history, write the run line in `load_log.csv`. The change log is written before the history: if saving the history fails, the next run finds the same changes again, whereas the opposite order could update the history and lose the record of what changed. Both logs share the run timestamp, and change lines count only if the run with that timestamp and dataset has status `SUCCESS`.
+
+**File type check:** the two ANP files have the same layout, so a processing file would pass the D3 validation inside a production load and replace the production history. The name of the volume column must match the dataset (`PRODUÇÃO` or `PROCESSADO`).
+
+**Removal limit:** a load that would remove more than 0.5% of the keys in the history stops with status `FAILED`. Removing keys is legitimate (D4), but a large removal points to an incomplete or outdated file. One month is at least 0.72% of the history in both files, so loading a version one month older than the history is blocked. This share shrinks as the history grows, so the limit must be reviewed by 2032 (about 200 months of data).
+
+**Failed runs:** the history is not touched and the run line has status `FAILED`. `load_log.csv` has one more column than listed in D6, `message`, with the reason. Counts of steps that were not reached are zero.

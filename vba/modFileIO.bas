@@ -33,5 +33,16 @@ Public Sub WriteUtf8File(ByVal filePath As String, ByVal content As String)
     stream.Close
 End Sub
 
+Public Sub AppendUtf8File(ByVal filePath As String, ByVal header As String, ByVal newText As String)
+    Dim content As String
+    
+    If Dir(filePath) = "" Then
+        content = header & vbCrLf
+    Else
+        content = ReadUtf8File(filePath)
+    End If
+    WriteUtf8File filePath, content & newText
+End Sub
+
 
 

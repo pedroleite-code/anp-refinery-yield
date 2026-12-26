@@ -1,8 +1,8 @@
 Attribute VB_Name = "modHistory"
 Option Explicit
 
-Private Const PRODUCTION_HISTORY As String = "history_production.csv"
-Private Const PROCESSING_HISTORY As String = "history_processing.csv"
+Public Const PRODUCTION_HISTORY As String = "history_production.csv"
+Public Const PROCESSING_HISTORY As String = "history_processing.csv"
 
 Public Function FormatVolume(ByVal volume As Double) As String
     Dim text As String
@@ -11,7 +11,7 @@ Public Function FormatVolume(ByVal volume As Double) As String
     FormatVolume = text
 End Function
 
-Private Sub SaveHistory(ByVal sheetName As String, ByVal fileName As String)
+Public Sub SaveHistory(ByVal sheetName As String, ByVal fileName As String)
     Dim ws As Worksheet
     Dim data As Variant
     Dim csvLines() As String
@@ -44,23 +44,5 @@ Private Sub SaveHistory(ByVal sheetName As String, ByVal fileName As String)
     If Dir(folderPath, vbDirectory) = "" Then MkDir folderPath
     
     WriteUtf8File folderPath & "\" & fileName, Join(csvLines, vbCrLf) & vbCrLf
-End Sub
-
-Public Sub SaveProductionHistory()
-    On Error GoTo ErrHandler
-    SaveHistory "StgProduction", PRODUCTION_HISTORY
-    MsgBox "Production history saved.", vbInformation
-    Exit Sub
-ErrHandler:
-    MsgBox "Saving production history failed: " & Err.Description, vbCritical
-End Sub
-
-Public Sub SaveProcessingHistory()
-    On Error GoTo ErrHandler
-    SaveHistory "StgProcessing", PROCESSING_HISTORY
-    MsgBox "Processing history saved.", vbInformation
-    Exit Sub
-ErrHandler:
-    MsgBox "Saving processing history failed: " & Err.Description, vbCritical
 End Sub
 

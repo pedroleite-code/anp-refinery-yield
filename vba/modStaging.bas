@@ -5,7 +5,7 @@ Private Const FIRST_YEAR As Long = 2016
 Private Const PRODUCTION_FILE As String = "producao-derivados-petroleo-por-refinaria-m3-1990-2025.csv"
 Private Const PROCESSING_FILE As String = "processamento-petroleo-m3-1990-2025.csv"
 
-Private Sub StageAnpFile(ByVal filePath As String, ByVal sheetName As String)
+Public Sub StageAnpFile(ByVal filePath As String, ByVal sheetName As String)
 
     Dim content As String
     Dim lines() As String

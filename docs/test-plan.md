@@ -32,3 +32,21 @@ All counts refer to rows from January 2016 onward (34,931 rows in the original f
 | 4 | test B | original | 2 | 3 | 0 | 34,926 |
 
 Step 4 restores the history to the original file: the two removed rows come back as inserted, and the three revised values return to the original as updated.
+
+## Full load: sequence and expected results (D7)
+
+Run with `RunProductionLoad`, except step 7. Before step 1, delete `history_production.csv`, `load_log.csv` and `change_log.csv` from `data/processed/`.
+
+| Step | File | Status | Staged | Inserted | Updated | Removed | Unchanged | Lines added to `change_log.csv` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | test A | SUCCESS | 34,406 | 34,406 | 0 | 0 | 0 | 0 (first load) |
+| 2 | original | SUCCESS | 34,931 | 525 | 0 | 0 | 34,406 | 525 |
+| 3 | test B | SUCCESS | 34,929 | 0 | 3 | 2 | 34,926 | 5 |
+| 4 | test A | FAILED (removal limit, 1.50%) | 34,406 | 2 | 3 | 525 | 34,401 | 0 |
+| 5 | original processing file | FAILED (not a production file) | 0 | 0 | 0 | 0 | 0 | 0 |
+| 6 | original | SUCCESS | 34,931 | 2 | 3 | 0 | 34,926 | 5 |
+| 7 | original processing file, with `RunProcessingLoad` | SUCCESS | 7,011 | 0 | 0 | 0 | 7,011 | 0 |
+
+Step 6 also proves that steps 4 and 5 did not touch the history: its counts are only possible if the history is still the one saved in step 3. Step 7 assumes that `history_processing.csv` already holds the original file.
+
+At the end, `load_log.csv` has 7 runs and `change_log.csv` has 535 changes, plus one header line in each file.

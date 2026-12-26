@@ -1,7 +1,7 @@
 Attribute VB_Name = "modLoad"
 Option Explicit
 
-Private Const RUN_LOG As String = "load_log.csv"
+Public Const RUN_LOG As String = "load_log.csv"
 Private Const CHANGE_LOG As String = "change_log.csv"
 Private Const RUN_HEADER As String = "timestamp;dataset;source_file;rows_staged;inserted;updated;removed;unchanged;status;message"
 Private Const CHANGE_HEADER As String = "timestamp;dataset;key;change_type;old_value;new_value"
@@ -90,7 +90,9 @@ End Sub
 
 Public Sub RunProductionLoad()
     RunLoad "production", "StgProduction", PRODUCTION_HISTORY, "PRODU"
+    RefreshPanel
 End Sub
 Public Sub RunProcessingLoad()
     RunLoad "processing", "StgProcessing", PROCESSING_HISTORY, "PROCE"
+    RefreshPanel
 End Sub

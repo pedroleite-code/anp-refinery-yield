@@ -57,23 +57,3 @@ Public Function ValidateStaging(ByVal sheetName As String) As Long
     
 End Function
 
-Public Sub ValidateProductionStaging()
-    Dim rowCount As Long
-    On Error GoTo ErrHandler
-    rowCount = ValidateStaging("StgProduction")
-    MsgBox "Production staging valid: " & rowCount & " rows checked.", vbInformation
-    Exit Sub
-ErrHandler:
-    MsgBox "Production validation failed: " & Err.Description, vbCritical
-End Sub
-
-Public Sub ValidateProcessingStaging()
-    Dim rowCount As Long
-    On Error GoTo ErrHandler
-    rowCount = ValidateStaging("StgProcessing")
-    MsgBox "Processing staging valid: " & rowCount & " rows checked.", vbInformation
-    Exit Sub
-ErrHandler:
-    MsgBox "Processing validation failed: " & Err.Description, vbCritical
-End Sub
-    

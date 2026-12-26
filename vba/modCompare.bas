@@ -68,29 +68,6 @@ Public Sub CompareWithHistory(ByVal sheetName As String, ByVal historyFile As St
     Next k
 End Sub
 
-Public Sub TestCompareProduction()
-    Dim changes As Collection
-    Dim nInserted As Long, nUpdated As Long, nRemoved As Long, nUnchanged As Long
-    Dim item As Variant
-    Dim shown As Long
-    
-    On Error GoTo ErrHandler
-    Set changes = New Collection
-    CompareWithHistory "StgProduction", "history_production.csv", nInserted, nUpdated, nRemoved, nUnchanged, changes
-    
-    Debug.Print "--- " & Now & " ---"
-    For Each item In changes
-        Debug.Print item
-        shown = shown + 1
-        If shown = 10 Then Exit For
-    Next item
-    
-    MsgBox "Inserted: " & nInserted & vbCrLf & "Updated: " & nUpdated & vbCrLf & _
-           "Removed: " & nRemoved & vbCrLf & "Unchanged: " & nUnchanged, vbInformation
-    Exit Sub
-ErrHandler:
-    MsgBox "Comparison failed: " & Err.Description, vbCritical
-End Sub
 
 
 

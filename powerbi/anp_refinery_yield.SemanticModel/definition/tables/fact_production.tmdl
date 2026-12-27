@@ -1,0 +1,96 @@
+table fact_production
+	lineageTag: 8153eed8-1230-4f7f-b8c8-8ad38f98bf23
+
+	column ANO
+		dataType: int64
+		formatString: 0
+		lineageTag: be35ce4a-b4c6-407e-9f4d-3a7019c7ddd7
+		summarizeBy: sum
+		sourceColumn: ANO
+
+		annotation SummarizationSetBy = Automatic
+
+	column MÊS
+		dataType: string
+		lineageTag: cc5715c7-846d-4902-8c08-4d768ce185c5
+		summarizeBy: none
+		sourceColumn: MÊS
+
+		annotation SummarizationSetBy = Automatic
+
+	column MONTH_NUM
+		dataType: int64
+		formatString: 0
+		lineageTag: c0d5f18b-ab6a-45e6-858e-663aec4450e2
+		summarizeBy: sum
+		sourceColumn: MONTH_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'UNIDADE DA FEDERAÇÃO'
+		dataType: string
+		lineageTag: 2f0dc4b9-2f2d-491c-aaa1-7c8adb107cba
+		summarizeBy: none
+		sourceColumn: UNIDADE DA FEDERAÇÃO
+
+		annotation SummarizationSetBy = Automatic
+
+	column REFINARIA
+		dataType: string
+		lineageTag: bff8284c-e368-4b3a-a50e-1e0ba152a2a9
+		summarizeBy: none
+		sourceColumn: REFINARIA
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUTO
+		dataType: string
+		lineageTag: 22ecc8d1-6ef7-42b9-829b-d108fe04eb24
+		summarizeBy: none
+		sourceColumn: PRODUTO
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUÇÃO
+		dataType: double
+		lineageTag: 75a19ac4-93c8-4c1c-b424-b290c69594b4
+		summarizeBy: sum
+		sourceColumn: PRODUÇÃO
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_production = m
+		mode: import
+		source = ```
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "processed\history_production.csv"),
+				    [Delimiter = ";", Encoding = 65001]
+				    ), 
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    SelectedColumns = Table.SelectColumns(
+				        PromotedHeaders,
+				        {"ANO", "MÊS", "MONTH_NUM","UNIDADE DA FEDERAÇÃO", "REFINARIA", "PRODUTO", "PRODUÇÃO"}
+				        ),
+				    ChangedType = Table.TransformColumnTypes(
+				        SelectedColumns, 
+				        {
+				                {"ANO", Int64.Type}, 
+				                {"MÊS", type text}, 
+				                {"MONTH_NUM", Int64.Type},
+				                {"UNIDADE DA FEDERAÇÃO", type text}, 
+				                {"REFINARIA", type text}, 
+				                {"PRODUTO", type text}, 
+				                {"PRODUÇÃO", type number}
+				            },
+				            "en-US"
+				        )
+				in
+				    ChangedType
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

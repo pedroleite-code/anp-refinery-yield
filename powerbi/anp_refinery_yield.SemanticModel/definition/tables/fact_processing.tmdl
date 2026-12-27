@@ -1,0 +1,96 @@
+table fact_processing
+	lineageTag: c3cbf101-8a93-43cc-9589-3ef85202376d
+
+	column ANO
+		dataType: int64
+		formatString: 0
+		lineageTag: 4429ce9f-fe96-4877-ae4c-abeb81cf525e
+		summarizeBy: sum
+		sourceColumn: ANO
+
+		annotation SummarizationSetBy = Automatic
+
+	column MÊS
+		dataType: string
+		lineageTag: 9e33f11c-2cef-43b8-9358-4cd983ce0be2
+		summarizeBy: none
+		sourceColumn: MÊS
+
+		annotation SummarizationSetBy = Automatic
+
+	column MONTH_NUM
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b7ed36e-6c69-4d1c-87cc-6fb0a25dfc5e
+		summarizeBy: sum
+		sourceColumn: MONTH_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'UNIDADE DA FEDERAÇÃO'
+		dataType: string
+		lineageTag: 595728ef-a5b8-433d-80e7-ea998e2255d3
+		summarizeBy: none
+		sourceColumn: UNIDADE DA FEDERAÇÃO
+
+		annotation SummarizationSetBy = Automatic
+
+	column REFINARIA
+		dataType: string
+		lineageTag: 1b78241a-6c62-4d5b-b9e3-969c4ceab516
+		summarizeBy: none
+		sourceColumn: REFINARIA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MATÉRIA PRIMA'
+		dataType: string
+		lineageTag: 9df3fe3d-bea9-41fa-ae48-5f4fb9e8a5d8
+		summarizeBy: none
+		sourceColumn: MATÉRIA PRIMA
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROCESSADO
+		dataType: double
+		lineageTag: 5f55f700-46ed-45a5-b932-60c5218abd4d
+		summarizeBy: sum
+		sourceColumn: PROCESSADO
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_processing = m
+		mode: import
+		source = ```
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "processed\history_processing.csv"),
+				    [Delimiter = ";", Encoding = 65001]
+				    ), 
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    SelectedColumns = Table.SelectColumns(
+				        PromotedHeaders,
+				        {"ANO", "MÊS", "MONTH_NUM","UNIDADE DA FEDERAÇÃO", "REFINARIA", "MATÉRIA PRIMA", "PROCESSADO"}
+				        ),
+				    ChangedType = Table.TransformColumnTypes(
+				        SelectedColumns, 
+				        {
+				                {"ANO", Int64.Type}, 
+				                {"MÊS", type text}, 
+				                {"MONTH_NUM", Int64.Type},
+				                {"UNIDADE DA FEDERAÇÃO", type text}, 
+				                {"REFINARIA", type text}, 
+				                {"MATÉRIA PRIMA", type text}, 
+				                {"PROCESSADO", type number}
+				            },
+				            "en-US"
+				        )
+				in
+				    ChangedType
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

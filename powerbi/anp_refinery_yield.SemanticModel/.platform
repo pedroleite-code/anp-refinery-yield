@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "anp_refinery_yield"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c2fa2613-2aba-42f3-84cb-6b66ebb617b9"
+  }
+}

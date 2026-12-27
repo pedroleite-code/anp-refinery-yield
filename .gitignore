@@ -19,3 +19,7 @@ reports/*
 !reports/2026-10/
 reports/2026-10/*
 !reports/2026-10/REPLAN.pdf
+
+# Power BI project: local cache (contains the data) and personal settings
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

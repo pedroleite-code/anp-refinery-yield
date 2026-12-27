@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "anp_refinery_yield"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "83717fcc-e0fb-4e38-9301-9b4d5b9cf970"
+  }
+}

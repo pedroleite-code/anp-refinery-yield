@@ -1,0 +1,30 @@
+expression DataFolder = "C:\Projetos\anp-refinery-yield\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: cecf9a54-3484-4fdd-b2c6-9f61ca0c6bf1
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression import_check =
+		let
+		    Source = #table(
+		        type table [check = text, value = number],
+		        {
+		            {"production rows", Table.RowCount(fact_production)},
+		            {"production errors", Table.RowCount(Table.SelectRowsWithErrors(fact_production))},
+		            {"production total", List.Sum(fact_production[PRODUÇÃO])},
+		            {"processing rows", Table.RowCount(fact_processing)},
+		            {"processing errors", Table.RowCount(Table.SelectRowsWithErrors(fact_processing))},
+		            {"processing total", List.Sum(fact_processing[PROCESSADO])},
+		            {"lookup rows", Table.RowCount(refinery_lookup)},
+		            {"lookup errors", Table.RowCount(Table.SelectRowsWithErrors(refinery_lookup))}
+		        }
+		    )
+		in
+		    Source
+	lineageTag: 43ec9075-78f2-43be-bfb7-894e76f4df3f
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -61,3 +61,13 @@ Run `BuildReport` with both histories holding the original files. The expected v
 | 2020-06 | 16 | 8,612,466.58 | +1.02% | 8,312,010 | 1.0521 | month in the middle of the history; blank yield for RIOGRANDENSE and DAX OIL |
 | 2016-01 | 16 | 9,932,057.09 | blank | 9,556,643 | 1.0353 | first month: no previous year, so every change is blank; blank yield for 3R POTIGUAR |
 | 2026-11 | none | none | none | none | none | month not published: stops with "No output in the history for 2026-11" and keeps the previous table |
+
+### Mix table
+
+| Reference month | Products | ÓLEO DIESEL (share, change) | GASOLINA A (share, change) | QUEROSENE DE AVIAÇÃO (share, change) | What the case covers |
+| --- | --- | --- | --- | --- | --- |
+| 2026-10 | 14 | 40.8%, +1.70 pp | 21.7%, -2.27 pp | 4.7%, +0.47 pp | latest month |
+| 2020-06 | 13 | 41.7%, +0.84 pp | 19.8%, -3.50 pp | 1.5%, -4.22 pp | large shift between products |
+| 2016-01 | 14 | 43.7%, blank | 22.6%, blank | 5.1%, blank | first month: no previous year |
+
+In every case, the total output of the mix table must equal the total output of the refinery table (same rows, grouped in two different ways), and the shares must add up to 100%.

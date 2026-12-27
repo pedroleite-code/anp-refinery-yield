@@ -12,3 +12,7 @@ data/test/
 # OS files
 Thumbs.db
 desktop.ini
+
+# Generated PDF reports (one sample is versioned)
+reports/*
+!reports/refinery_report_2026-10.pdf

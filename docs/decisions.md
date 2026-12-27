@@ -98,3 +98,7 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 **Yield:** follows D5 (ratio of sums, band from 0.75 to 1.25), applied from January to the reference month. Outside the band the cell is blank. For a month before December, the value and the class can differ from the full-year ones shown in Power BI, which use all months available in the year.
 
 **Total line:** volumes add up all refineries. The yield of the total adds up only the refineries in the band, as in D5, so it is not the ratio of the two volumes shown in the same line.
+
+**Mix table (added 2026-12-26):** one line per product with output in the year to date or in the same month of the previous year, sorted by output in the month: output in the month, share of total output (D5), share in the same month of the previous year, change in percentage points, output and share year to date. It covers all refineries, in or out of the yield band.
+
+**PDF:** saved in `reports/` as `refinery_report_YYYY-MM.pdf`. The month in the file name comes from the report itself, not from the `Panel`, so the name always matches the content. Numbers use a dot for decimals and a comma for thousands on any computer. The notes under the tables explain the yield band, why the total yield is not the ratio of the two totals, and the data source.

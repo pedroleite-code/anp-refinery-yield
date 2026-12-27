@@ -5,6 +5,8 @@ Private Const MIN_YIELD As Double = 0.75
 Private Const MAX_YIELD As Double = 1.25
 Private Const COL_REFINERY As Long = 4
 Private Const COL_PRODUCT As Long = 5
+Private Const BY_REFINERY As String = "*"
+
 
 Private Sub SumHistory(ByVal historyFile As String, ByVal prefix As String, ByVal groupCol As Long, _
         ByVal names As Object, ByVal repYear As Long, ByVal repMonth As Long, ByVal totals As Object)
@@ -12,6 +14,7 @@ Private Sub SumHistory(ByVal historyFile As String, ByVal prefix As String, ByVa
     Dim groupName As String
     Dim rowYear As Long, rowMonth As Long, i As Long
     Dim volume As Double
+    Dim rowPrefix As String
 
     lines = Split(ReadUtf8File(GetProjectRoot() & "\data\processed\" & historyFile), vbCrLf)
     For i = 1 To UBound(lines)
@@ -21,43 +24,47 @@ Private Sub SumHistory(ByVal historyFile As String, ByVal prefix As String, ByVa
             rowMonth = CLng(fields(2))
             If groupCol = COL_REFINERY Then groupName = names(fields(4)) Else groupName = fields(groupCol)
             volume = Val(fields(6))
+            rowPrefix = prefix
+            If prefix = BY_REFINERY Then rowPrefix = names(fields(4))
 
             If rowYear = repYear And rowMonth = repMonth Then
-                totals(prefix & "|MONTH|" & groupName) = totals(prefix & "|MONTH|" & groupName) + volume
+                totals(rowPrefix & "|MONTH|" & groupName) = totals(rowPrefix & "|MONTH|" & groupName) + volume
             End If
             If rowYear = repYear And rowMonth <= repMonth Then
-                totals(prefix & "|YTD|" & groupName) = totals(prefix & "|YTD|" & groupName) + volume
+                totals(rowPrefix & "|YTD|" & groupName) = totals(rowPrefix & "|YTD|" & groupName) + volume
             End If
             If rowYear = repYear - 1 And rowMonth = repMonth Then
-                totals(prefix & "|LASTYEAR|" & groupName) = totals(prefix & "|LASTYEAR|" & groupName) + volume
+                totals(rowPrefix & "|LASTYEAR|" & groupName) = totals(rowPrefix & "|LASTYEAR|" & groupName) + volume
             End If
         End If
     Next i
 End Sub
 Private Function WriteMix(ByVal ws As Worksheet, ByVal mixRow As Long, ByVal totals As Object, _
+        ByVal prefix As String, ByVal mixTitle As String, _
         ByVal totMonthOut As Double, ByVal totLastYear As Double, ByVal totYtdOut As Double) As Long
     Dim k As Variant
-    Dim product As String
+    Dim product As String, ytdPrefix As String
     Dim mixData() As Variant
     Dim m As Long, totalRow As Long
     Dim monthOut As Double, lastYearOut As Double, ytdOut As Double
     Dim sumMonth As Double, sumLastYear As Double, sumYtd As Double
 
+    ytdPrefix = prefix & "|YTD|"
     ReDim mixData(1 To totals.Count, 1 To 7)
     For Each k In totals.keys
-        If Left(k, 8) = "MIX|YTD|" Then
-            product = Mid(k, 9)
-            monthOut = totals("MIX|MONTH|" & product)
-            lastYearOut = totals("MIX|LASTYEAR|" & product)
+        If Left(k, Len(ytdPrefix)) = ytdPrefix Then
+            product = Mid(k, Len(ytdPrefix) + 1)
+            monthOut = totals(prefix & "|MONTH|" & product)
+            lastYearOut = totals(prefix & "|LASTYEAR|" & product)
             ytdOut = totals(k)
             If ytdOut > 0 Or lastYearOut > 0 Then
                 m = m + 1
                 mixData(m, 1) = product
                 mixData(m, 2) = monthOut
-                mixData(m, 3) = monthOut / totMonthOut
+                If totMonthOut > 0 Then mixData(m, 3) = monthOut / totMonthOut
                 If totLastYear > 0 Then
                     mixData(m, 4) = lastYearOut / totLastYear
-                    mixData(m, 5) = (mixData(m, 3) - mixData(m, 4)) * 100
+                    If totMonthOut > 0 Then mixData(m, 5) = (mixData(m, 3) - mixData(m, 4)) * 100
                 End If
                 mixData(m, 6) = ytdOut
                 mixData(m, 7) = ytdOut / totYtdOut
@@ -68,7 +75,7 @@ Private Function WriteMix(ByVal ws As Worksheet, ByVal mixRow As Long, ByVal tot
         End If
     Next k
 
-    ws.Cells(mixRow - 1, 2).Value = "Product mix, all refineries"
+    ws.Cells(mixRow - 1, 2).Value = mixTitle
     ws.Cells(mixRow, 2).Resize(1, 7).Value = Array("Product", "Output (m3)", "Share", _
         "Share last year", "Change (pp)", "Output YTD (m3)", "Share YTD")
     ws.Cells(mixRow + 1, 2).Resize(m, 7).Value = mixData
@@ -78,7 +85,7 @@ Private Function WriteMix(ByVal ws As Worksheet, ByVal mixRow As Long, ByVal tot
     totalRow = mixRow + m + 1
     ws.Cells(totalRow, 2).Value = "Total"
     ws.Cells(totalRow, 3).Value = sumMonth
-    ws.Cells(totalRow, 4).Value = sumMonth / totMonthOut
+    If totMonthOut > 0 Then ws.Cells(totalRow, 4).Value = sumMonth / totMonthOut
     If totLastYear > 0 Then ws.Cells(totalRow, 5).Value = sumLastYear / totLastYear
     ws.Cells(totalRow, 7).Value = sumYtd
     ws.Cells(totalRow, 8).Value = sumYtd / totYtdOut
@@ -223,7 +230,7 @@ Public Sub BuildReport()
     If totBandProc > 0 Then ws.Cells(7 + n, 8).Value = totBandOut / totBandProc
     
     mixRow = 7 + n + 3
-    lastRow = WriteMix(ws, mixRow, totals, totMonthOut, totLastYear, totYtdOut)
+        lastRow = WriteMix(ws, mixRow, totals, "MIX", "Product mix, all refineries", totMonthOut, totLastYear, totYtdOut)
     WriteNotes ws, lastRow + 2
     FormatReport ws, 7 + n, mixRow, lastRow
     
@@ -233,41 +240,116 @@ ErrHandler:
     MsgBox "Report failed: " & Err.Description, vbCritical
 End Sub
 
-Public Sub ExportReportPdf()
-    Dim ws As Worksheet
-    Dim folderPath As String, pdfPath As String, resultText As String
-    Dim oldDecimal As String, oldThousands As String
+Private Sub EnsureFolder(ByVal folderPath As String)
+    If Dir(folderPath, vbDirectory) = "" Then MkDir folderPath
+End Sub
+
+Private Sub SavePDF(ByVal ws As Worksheet, ByVal pdfPath As String, ByVal openFile As Boolean)
+    Dim oldDecimal As String, oldThousands As String, errText As String
     Dim oldSystem As Boolean
+    Dim errNumber As Long
     
     oldDecimal = Application.DecimalSeparator
     oldThousands = Application.ThousandsSeparator
     oldSystem = Application.UseSystemSeparators
     
-    On Error GoTo ErrHandler
-    Set ws = ThisWorkbook.Worksheets("Report")
-    If ws.Range("B3").Value = "" Then
-        Err.Raise vbObjectError + 1010, "ExportReportPdf", "The report sheet is empty. Build the report first."
-    End If
-    
-    folderPath = GetProjectRoot() & "\reports"
-    If Dir(folderPath, vbDirectory) = "" Then MkDir folderPath
-    pdfPath = folderPath & "\refinery_report_" & Right(ws.Range("B3").Value, 7) & ".pdf"
-    
+    On Error GoTo CleanUp
     ' English number format in the PDF, whatever the computer settings
     Application.DecimalSeparator = "."
     Application.ThousandsSeparator = ","
     Application.UseSystemSeparators = False
-    ws.ExportAsFixedFormat Type:=xlTypePDF, fileName:=pdfPath, IncludeDocProperties:=False, OpenAfterPublish:=True
-    resultText = "PDF saved: " & pdfPath
+    ws.ExportAsFixedFormat Type:=xlTypePDF, fileName:=pdfPath, IncludeDocProperties:=False, OpenAfterPublish:=openFile
     
 CleanUp:
+    errNumber = Err.Number
+    errText = Err.Description
     On Error GoTo 0
     Application.DecimalSeparator = oldDecimal
     Application.ThousandsSeparator = oldThousands
     Application.UseSystemSeparators = oldSystem
+    If errNumber <> 0 Then Err.Raise errNumber, "SavePDF", errText
+End Sub
+
+Public Sub ExportReportPdf()
+    Dim ws As Worksheet
+    Dim pdfPath As String
+
+    On Error GoTo ErrHandler
+    Set ws = ThisWorkbook.Worksheets("Report")
+    If ws.Range("B3").Value = "" Then
+        Err.Raise vbObjectError + 1010, "ExportReportPdf", "The Report sheet is empty. Build the report first."
+    End If
+
+    EnsureFolder GetProjectRoot() & "\reports"
+    pdfPath = GetProjectRoot() & "\reports\refinery_report_" & Right(ws.Range("B3").Value, 7) & ".pdf"
+    SavePDF ws, pdfPath, True
+    MsgBox "PDF saved: " & pdfPath, vbInformation
+    Exit Sub
+ErrHandler:
+    MsgBox "PDF export failed: " & Err.Description, vbCritical
+End Sub
+
+Public Sub ExportRefineryPdfs()
+    Dim wsGen As Worksheet, ws As Worksheet
+    Dim names As Object, totals As Object
+    Dim data As Variant
+    Dim refMonth As String, folderPath As String, refinery As String, resultText As String
+    Dim repYear As Long, repMonth As Long
+    Dim i As Long, c As Long, lastLine As Long, lastRow As Long, fileCount As Long
+    
+    On Error GoTo ErrHandler
+    Set wsGen = ThisWorkbook.Worksheets("Report")
+    Set ws = ThisWorkbook.Worksheets("RefineryReport")
+    If wsGen.Range("B3").Value = "" Then
+        Err.Raise vbObjectError + 1010, "ExportRefineryPdfs", "The Report sheet is empty. Build the report first."
+    End If
+    
+    ' Month and refinery figures come from the general report
+    refMonth = Right(wsGen.Range("B3").Value, 7)
+    repYear = CLng(Left(refMonth, 4))
+    repMonth = CLng(Right(refMonth, 2))
+    data = wsGen.Range("B6").CurrentRegion.Value
+    lastLine = UBound(data, 1)
+    
+    LoadRefineryLookup
+    Set names = LoadRefineryNames()
+    Set totals = CreateObject("Scripting.Dictionary")
+    SumHistory PRODUCTION_HISTORY, "OUT", COL_REFINERY, names, repYear, repMonth, totals
+    SumHistory PRODUCTION_HISTORY, BY_REFINERY, COL_PRODUCT, names, repYear, repMonth, totals
+    
+    EnsureFolder GetProjectRoot() & "\reports"
+    folderPath = GetProjectRoot() & "\reports\" & refMonth
+    EnsureFolder folderPath
+    
+    Application.ScreenUpdating = False
+    For i = 2 To lastLine - 1
+        If data(i, 5) > 0 Then
+            refinery = data(i, 1)
+            ws.Cells.Clear
+            ws.Range("B2").Value = "Refinery report: " & refinery
+            ws.Range("B3").Value = "Reference month: " & refMonth
+            For c = 1 To 7
+                ws.Cells(6, c + 1).Value = data(1, c)
+                ws.Cells(7, c + 1).Value = data(i, c)
+                ws.Cells(8, c + 1).Value = data(lastLine, c)
+            Next c
+            ws.Range("B8").Value = "All refineries"
+            
+            lastRow = WriteMix(ws, 11, totals, refinery, "Product mix, " & refinery, _
+                    data(i, 2), totals("OUT|LASTYEAR|" & refinery), data(i, 5))
+            WriteNotes ws, lastRow + 2
+            FormatReport ws, 8, 11, lastRow
+            SavePDF ws, folderPath & "\" & Replace(refinery, " ", "_") & ".pdf", False
+            fileCount = fileCount + 1
+        End If
+    Next i
+    resultText = fileCount & " PDFs saved in " & folderPath
+
+CleanUp:
+    Application.ScreenUpdating = True
     MsgBox resultText
     Exit Sub
 ErrHandler:
-    resultText = "PDF export failed: " & Err.Description
+    resultText = "Refinery PDFs failed after " & fileCount & " files: " & Err.Description
     Resume CleanUp
 End Sub

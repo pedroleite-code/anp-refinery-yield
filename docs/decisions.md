@@ -102,3 +102,7 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 **Mix table (added 2026-12-26):** one line per product with output in the year to date or in the same month of the previous year, sorted by output in the month: output in the month, share of total output (D5), share in the same month of the previous year, change in percentage points, output and share year to date. It covers all refineries, in or out of the yield band.
 
 **PDF:** saved in `reports/` as `refinery_report_YYYY-MM.pdf`. The month in the file name comes from the report itself, not from the `Panel`, so the name always matches the content. Numbers use a dot for decimals and a comma for thousands on any computer. The notes under the tables explain the yield band, why the total yield is not the ratio of the two totals, and the data source.
+
+**Refinery PDFs (added 2026-12-27):** one PDF per refinery with output in the year to date, saved in `reports/YYYY-MM/`. Each one has the line of the refinery, the line of all refineries as a reference, and the product mix of the refinery. The refinery line is copied from the general report, so both reports always show the same figures. When the refinery has no output in the month, the shares of the month are blank.
+
+**Versioning:** generated PDFs are not versioned, except two samples of 2026-10: the general report and the report of REPLAN, the refinery with the largest output.

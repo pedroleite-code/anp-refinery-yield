@@ -34,7 +34,7 @@ Public Sub ClearDataSheets()
     Dim sheetName As Variant
     
     On Error GoTo ErrHandler
-    For Each sheetName In Array("RefineryLookup", "StgProduction", "StgProcessing", "Report")
+    For Each sheetName In Array("RefineryLookup", "StgProduction", "StgProcessing", "Report", "RefineryReport")
         ThisWorkbook.Worksheets(sheetName).Cells.ClearContents
     Next sheetName
     

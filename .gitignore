@@ -13,6 +13,9 @@ data/test/
 Thumbs.db
 desktop.ini
 
-# Generated PDF reports (one sample is versioned)
+# Generated PDF reports (two samples are versioned)
 reports/*
 !reports/refinery_report_2026-10.pdf
+!reports/2026-10/
+reports/2026-10/*
+!reports/2026-10/REPLAN.pdf

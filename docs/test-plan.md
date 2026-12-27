@@ -71,3 +71,15 @@ Run `BuildReport` with both histories holding the original files. The expected v
 | 2016-01 | 14 | 43.7%, blank | 22.6%, blank | 5.1%, blank | first month: no previous year |
 
 In every case, the total output of the mix table must equal the total output of the refinery table (same rows, grouped in two different ways), and the shares must add up to 100%.
+
+### Refinery PDFs (2026-10)
+
+`ExportRefineryPdfs` creates 16 files of one page each.
+
+| File | First line of the table (output, change, yield YTD) | Products | Mix check | What the case covers |
+| --- | --- | --- | --- | --- |
+| `REPLAN.pdf` | 2,268,398, +1.3%, 1.092 | 9 | ÓLEO DIESEL 46.6%, last year 44.6%, +2.02 pp | largest refinery |
+| `SSOIL.pdf` | 28,177, -27.4%, 1.192 | 4 | GASOLINA A 93.4%, last year 95.2%, -1.71 pp | output concentrated in one product |
+| `RIOGRANDENSE.pdf` | 0, -100.0%, blank | 6 | share and change blank; GASOLINA A 42.3% of the YTD | no output in the month (no division by zero) |
+
+In every file, the first line must equal the line of the refinery in the general report, and the total output of the mix must equal the output of that line.

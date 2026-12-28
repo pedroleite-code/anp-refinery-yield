@@ -14,6 +14,7 @@ table fact_production
 
 	column PRODUÇÃO
 		dataType: double
+		isHidden
 		lineageTag: 75a19ac4-93c8-4c1c-b424-b290c69594b4
 		summarizeBy: sum
 		sourceColumn: PRODUÇÃO

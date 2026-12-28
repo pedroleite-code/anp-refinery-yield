@@ -18,6 +18,7 @@ ref table fact_processing
 ref table dim_refinery
 ref table dim_product
 ref table dim_calendar
+ref table _measures
 
 ref cultureInfo en-US
 

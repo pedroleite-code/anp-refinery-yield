@@ -11,9 +11,12 @@ table fact_processing
 
 	column PROCESSADO
 		dataType: double
+		isHidden
 		lineageTag: 5f55f700-46ed-45a5-b932-60c5218abd4d
 		summarizeBy: sum
 		sourceColumn: PROCESSADO
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

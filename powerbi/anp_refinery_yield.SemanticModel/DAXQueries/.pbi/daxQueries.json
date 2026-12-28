@@ -1,7 +1,8 @@
 {
   "version": "1.0.0",
   "tabOrder": [
-    "model_check"
+    "model_check",
+    "measure_check"
   ],
-  "defaultTab": "model_check"
+  "defaultTab": "measure_check"
 }

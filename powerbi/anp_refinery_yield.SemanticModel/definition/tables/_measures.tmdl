@@ -1,0 +1,96 @@
+table _measures
+	lineageTag: ccf14131-cdac-4c32-960f-2f18eddc61b1
+
+	measure 'Output volume' = SUM(fact_production[PRODUÇÃO])
+		formatString: #,0
+		lineageTag: c8ebec8f-b110-4b3d-8e41-7b192e3bfdf4
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Processed volume' = sum(fact_processing[PROCESSADO])
+		formatString: #,0
+		lineageTag: bbacaece-1804-4589-a4c9-5e04f93d7cc9
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output/processed ratio' = DIVIDE([Output volume], [Processed volume])
+		formatString: 0.000
+		lineageTag: 9075305d-e262-46f8-823e-aa38e8632356
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Annual ratio' = ```
+			CALCULATE([Output/processed ratio], ALLEXCEPT(dim_calendar, dim_calendar[year]), 
+			REMOVEFILTERS(dim_product))
+			```
+		formatString: 0.000
+		lineageTag: 5f2d2bca-0945-4685-99a8-3efa77c5dfe6
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure Yield = ```
+			
+			VAR InBandPairs = 
+			    FILTER(
+			        CROSSJOIN(
+			            VALUES(dim_refinery[refinery_key]),
+			            VALUES(dim_calendar[year])
+			        ),
+			        [Annual ratio] >= 0.75 && [Annual ratio] <= 1.25
+			    )
+			RETURN
+			    DIVIDE(
+			        CALCULATE([Output volume], InBandPairs),
+			        CALCULATE([Processed volume], InBandPairs)
+			    )
+			```
+		formatString: 0.000
+		lineageTag: f8db479f-601d-4e7b-a574-abddf99d673b
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Refinery-years in band' = ```
+			
+			COUNTROWS(
+			    FILTER(
+			        CROSSJOIN(
+			            VALUES(dim_refinery[refinery_key]),
+			            VALUES(dim_calendar[year])
+			        ),
+			        [Annual ratio] >= 0.75 && [Annual ratio] <= 1.25
+			    )
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 2054131b-37e1-4c11-9a7c-02849b9f2c42
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Mix share' =
+			
+			DIVIDE(
+			    [Output volume],
+			    CALCULATE([Output volume], REMOVEFILTERS(dim_product))
+			)
+		formatString: 0.0%
+		lineageTag: 7559e6cd-b958-4102-accc-10695a8562e3
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column placeholder
+		isHidden
+		formatString: 0
+		lineageTag: 8e693fb5-8271-42bb-9972-36a8432299ad
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [placeholder]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _measures = calculated
+		mode: import
+		source = ROW("placeholder", 0)
+
+	annotation PBI_Id = df124ffdb7b94962b506298089743a41
+

@@ -1,0 +1,27 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+	dim_calendar[year],
+	"output", ROUND([Output volume], 0),
+	"processed", ROUND([Processed volume], 0),
+	"ratio_x10000", ROUND([Output/processed ratio] * 10000, 0),
+	"yield_x10000", ROUND([Yield] * 10000, 0),
+	"in_band", [Refinery-years in band],
+	"diesel_x10000", ROUND(CALCULATE([Mix share], dim_product[PRODUTO] = "ÓLEO DIESEL") * 10000, 0)
+)
+ORDER BY dim_calendar[year]
+
+EVALUATE
+{
+	(1, "total ratio x10000", ROUND([Output/processed ratio] * 10000, 0)),
+    (2, "total yield x10000", ROUND([Yield] * 10000, 0)),
+    (3, "refinery-years in band", [Refinery-years in band]),
+    (4, "sum of in-band annual yields x1000000", SUMX(
+        CROSSJOIN(VALUES(dim_refinery[refinery_key]), VALUES(dim_calendar[year])),
+        ROUND([Yield] * 1000000, 0))),
+    (5, "2020-06 yield x10000", ROUND(CALCULATE([Yield], dim_calendar[year] = 2020, dim_calendar[month_num] = 6) * 10000, 0)),
+    (6, "REAM 2025 yield is blank (1 = yes)", INT(ISBLANK(CALCULATE([Yield], dim_refinery[refinery_key] = "REAM", dim_calendar[year] = 2025)))),
+    (7, "ÓLEO DIESEL 2025 yield x10000", ROUND(CALCULATE([Yield], dim_product[PRODUTO] = "ÓLEO DIESEL", dim_calendar[year] = 2025) * 10000, 0)),
+    (8, "2020-06 jet fuel share x10000", ROUND(CALCULATE([Mix share], dim_product[PRODUTO] = "QUEROSENE DE AVIAÇÃO", dim_calendar[year] = 2020, dim_calendar[month_num] = 6) * 10000, 0)),
+    (9, "REPLAN 2025 diesel share x10000", ROUND(CALCULATE([Mix share], dim_refinery[refinery_key] = "REPLAN", dim_product[PRODUTO] = "ÓLEO DIESEL", dim_calendar[year] = 2025) * 10000, 0))
+}
+ORDER BY [Value1]

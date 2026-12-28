@@ -142,3 +142,21 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 **Relationships:** one-to-many, single direction: `dim_calendar` and `dim_refinery` filter both fact tables, `dim_product` filters `fact_production` only. The two fact tables are not related to each other. Feedstock stays in `fact_processing`, since it has no counterpart in output.
 
 **Not loaded:** the lookup table and the import check query exist only in Power Query.
+
+## D12 - Power BI base measures (2026-12-28)
+
+All measures are explicit and stored in the table `_measures`, which holds no data. The volume columns of the fact tables are hidden, so visuals use the measures only.
+
+| Measure | Definition | Format |
+| --- | --- | --- |
+| `Output volume` | Sum of `PRODUÇÃO` (m³) | `#,0` |
+| `Processed volume` | Sum of `PROCESSADO` over all feedstocks (m³) | `#,0` |
+| `Output/processed ratio` | `Output volume` / `Processed volume`, no band applied | `0.000` |
+| `Annual ratio` | The same ratio for the full year and all products, whatever month or product is selected. Used only to classify refinery-years | `0.000` |
+| `Yield` | Output of the in-band refinery-years / processed volume of the same refinery-years (D5) | `0.000` |
+| `Refinery-years in band` | Number of refinery-year pairs with an annual ratio from 0.75 to 1.25 | `0` |
+| `Mix share` | Output of the selected products / output of all products, in or out of the band (D5) | `0.0%` |
+
+**Classification:** the band is tested for each refinery-year, never on a total. A total that is in the band can include refineries that are not. The class of a month is the class of its full year, so a month is not excluded for a single unusual value. For the current year the class uses the months available (D5) and can change at the next load.
+
+**Reading `Yield`:** it is shown as a ratio, not as a percentage, because it is not an efficiency limited to 100% (D1). It is blank when no selected refinery-year is in the band. For a refinery over several years, it covers only its in-band years. With a product selected, it is the volume of that product per volume processed in the in-band refinery-years.

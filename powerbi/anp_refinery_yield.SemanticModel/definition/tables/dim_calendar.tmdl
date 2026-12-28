@@ -1,0 +1,79 @@
+table dim_calendar
+	lineageTag: fa281f55-cf53-4948-b18c-1adbd4456fd8
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 3353536c-0f3d-4704-b653-1411dfe3f4e2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		formatString: 0
+		lineageTag: b0376085-caef-4718-9e2e-2dea203b2e1d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [year]
+
+		annotation SummarizationSetBy = User
+
+	column month_num
+		formatString: 0
+		lineageTag: 07c8a830-b2a2-4e09-829e-6b7656425aad
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [month_num]
+
+		annotation SummarizationSetBy = User
+
+	column month_label
+		lineageTag: 5ed9d5cd-1a01-4f28-a71b-4da7234866f3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [month_label]
+		sortByColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		formatString: yyyy-mm
+		lineageTag: 9d535363-cec2-45dc-b9d2-01359b2c5365
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [month_start]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column in_data_window
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6fcffbdb-eefe-4085-b251-ba277bf86672
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [in_data_window]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_calendar = calculated
+		mode: import
+		source = ```
+				
+				VAR LastMonth = MAX(fact_production[month_start])
+				RETURN
+				ADDCOLUMNS(
+				    CALENDAR(DATE(2016, 1, 1), DATE(YEAR(LastMonth), 12, 31)),
+				    "year", YEAR([Date]),
+				    "month_num", MONTH([Date]),
+				    "month_label", MID("JANFEVMARABRMAIJUNJULAGOSETOUTNOVDEZ", MONTH([Date]) * 3 - 2, 3),
+				    "month_start", DATE(YEAR([Date]), MONTH([Date]), 1), 
+				    "in_data_window", [Date] <= EOMONTH(LastMonth, 0)
+				    )
+				```
+
+	annotation PBI_Id = a02df71fce1f4cf1a9d68881b3b80aad
+

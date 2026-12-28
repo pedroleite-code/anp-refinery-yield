@@ -1,0 +1,32 @@
+table dim_refinery
+	lineageTag: f0b14261-76e6-4275-a43e-f50f8a236096
+
+	column refinery_key
+		dataType: string
+		lineageTag: 33c42c87-ab0e-45e4-a064-ca81eca629f0
+		summarizeBy: none
+		sourceColumn: refinery_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column uf
+		dataType: string
+		lineageTag: 4b406e21-5f25-4af7-89bb-751b00537b0f
+		summarizeBy: none
+		sourceColumn: uf
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_refinery = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(refinery_lookup, {"refinery_key", "uf"}),
+				    DistinctRows = Table.Distinct(Source)
+				in
+				    DistinctRows
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -17,12 +17,40 @@ expression import_check =
 		            {"processing errors", Table.RowCount(Table.SelectRowsWithErrors(fact_processing))},
 		            {"processing total", List.Sum(fact_processing[PROCESSADO])},
 		            {"lookup rows", Table.RowCount(refinery_lookup)},
-		            {"lookup errors", Table.RowCount(Table.SelectRowsWithErrors(refinery_lookup))}
+		            {"lookup errors", Table.RowCount(Table.SelectRowsWithErrors(refinery_lookup))},
+		            {"production without key", Table.RowCount(Table.SelectRows(fact_production, each [refinery_key] = null))},
+		            {"processing without key", Table.RowCount(Table.SelectRows(fact_processing, each [refinery_key] = null))},
+		            {"dim_refinery rows", Table.RowCount(dim_refinery)},
+		            {"dim_product rows", Table.RowCount(dim_product)}
 		        }
 		    )
 		in
 		    Source
 	lineageTag: 43ec9075-78f2-43be-bfb7-894e76f4df3f
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression refinery_lookup =
+		let
+		    Source = Csv.Document(
+		        File.Contents(DataFolder & "reference\refinery_lookup.csv"),
+		        [Delimiter = ";", Encoding = 65001]
+		    ),
+		    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    ChangedType = Table.TransformColumnTypes(
+		        PromotedHeaders,
+		        {
+		            {"published_name", type text},
+		            {"source_file", type text},
+		            {"refinery_key", type text},
+		            {"uf", type text}
+		        }
+		    )
+		in
+		    ChangedType
+	lineageTag: 82a841ec-5eba-4418-8c4e-a28e0681d585
 
 	annotation PBI_NavigationStepName = Navigation
 

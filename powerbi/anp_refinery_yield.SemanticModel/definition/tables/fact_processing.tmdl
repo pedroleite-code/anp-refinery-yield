@@ -1,48 +1,6 @@
 table fact_processing
 	lineageTag: c3cbf101-8a93-43cc-9589-3ef85202376d
 
-	column ANO
-		dataType: int64
-		formatString: 0
-		lineageTag: 4429ce9f-fe96-4877-ae4c-abeb81cf525e
-		summarizeBy: sum
-		sourceColumn: ANO
-
-		annotation SummarizationSetBy = Automatic
-
-	column MÊS
-		dataType: string
-		lineageTag: 9e33f11c-2cef-43b8-9358-4cd983ce0be2
-		summarizeBy: none
-		sourceColumn: MÊS
-
-		annotation SummarizationSetBy = Automatic
-
-	column MONTH_NUM
-		dataType: int64
-		formatString: 0
-		lineageTag: 0b7ed36e-6c69-4d1c-87cc-6fb0a25dfc5e
-		summarizeBy: sum
-		sourceColumn: MONTH_NUM
-
-		annotation SummarizationSetBy = Automatic
-
-	column 'UNIDADE DA FEDERAÇÃO'
-		dataType: string
-		lineageTag: 595728ef-a5b8-433d-80e7-ea998e2255d3
-		summarizeBy: none
-		sourceColumn: UNIDADE DA FEDERAÇÃO
-
-		annotation SummarizationSetBy = Automatic
-
-	column REFINARIA
-		dataType: string
-		lineageTag: 1b78241a-6c62-4d5b-b9e3-969c4ceab516
-		summarizeBy: none
-		sourceColumn: REFINARIA
-
-		annotation SummarizationSetBy = Automatic
-
 	column 'MATÉRIA PRIMA'
 		dataType: string
 		lineageTag: 9df3fe3d-bea9-41fa-ae48-5f4fb9e8a5d8
@@ -60,6 +18,31 @@ table fact_processing
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: b60fea2b-60e6-426b-ad38-9b604ad61c38
+		summarizeBy: none
+		sourceColumn: month_start
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column refinery_key
+		dataType: string
+		isHidden
+		lineageTag: ff099e2b-63bc-4331-9673-dc690f4ebbe3
+		summarizeBy: none
+		sourceColumn: refinery_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
 
 	partition fact_processing = m
 		mode: import
@@ -85,9 +68,18 @@ table fact_processing
 				                {"PROCESSADO", type number}
 				            },
 				            "en-US"
-				        )
+				        ),
+				    Lookup = Table.SelectRows(refinery_lookup, each [source_file] = "processamento"),
+				    Merged = Table.NestedJoin(
+				        ChangedType, {"REFINARIA"},
+				        Lookup, {"published_name"},
+				        "lookup", JoinKind.LeftOuter
+				    ),
+				    WithKey = Table.ExpandTableColumn(Merged, "lookup", {"refinery_key"}),
+				    WithDate = Table.AddColumn(WithKey, "month_start", each #date([ANO], [MONTH_NUM], 1), type date),
+				    ModelColumns = Table.SelectColumns(WithDate, {"month_start", "refinery_key", "MATÉRIA PRIMA", "PROCESSADO"})
 				in
-				    ChangedType
+				    ModelColumns
 				```
 
 	annotation PBI_NavigationStepName = Navigation

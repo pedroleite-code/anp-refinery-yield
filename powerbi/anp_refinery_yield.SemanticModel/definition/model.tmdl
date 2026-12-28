@@ -9,13 +9,15 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_ProTooling = ["DevMode","DaxQueryView_Desktop"]
 
-annotation PBI_QueryOrder = ["DataFolder","fact_production","fact_processing","refinery_lookup","import_check"]
+annotation PBI_QueryOrder = ["DataFolder","fact_production","fact_processing","refinery_lookup","import_check","dim_refinery","dim_product"]
 
 ref table fact_production
 ref table fact_processing
-ref table refinery_lookup
+ref table dim_refinery
+ref table dim_product
+ref table dim_calendar
 
 ref cultureInfo en-US
 

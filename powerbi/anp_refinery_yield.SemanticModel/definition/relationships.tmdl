@@ -1,0 +1,20 @@
+relationship eea3ac66-9629-c92c-6cdf-a60bbcf256b2
+	fromColumn: fact_production.refinery_key
+	toColumn: dim_refinery.refinery_key
+
+relationship db42e7e0-14a9-1182-514b-64c38b75231e
+	fromColumn: fact_processing.refinery_key
+	toColumn: dim_refinery.refinery_key
+
+relationship 8869562c-69ab-564f-eb7a-949710f6ae6f
+	fromColumn: fact_production.PRODUTO
+	toColumn: dim_product.PRODUTO
+
+relationship 9ca61712-9966-afb8-03d0-6f6a98d12086
+	fromColumn: fact_production.month_start
+	toColumn: dim_calendar.Date
+
+relationship 44df3170-0351-1b95-0ac2-9a967e9c6a23
+	fromColumn: fact_processing.month_start
+	toColumn: dim_calendar.Date
+

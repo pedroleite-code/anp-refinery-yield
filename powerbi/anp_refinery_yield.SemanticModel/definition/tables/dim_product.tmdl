@@ -1,0 +1,24 @@
+table dim_product
+	lineageTag: 151f6f50-79f1-41d8-a392-ec4c2014a3f2
+
+	column PRODUTO
+		dataType: string
+		lineageTag: 36799af8-ae89-486c-bb7b-0a4468ef2c56
+		summarizeBy: none
+		sourceColumn: PRODUTO
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(fact_production, {"PRODUTO"}),
+				    DistinctRows = Table.Distinct(Source)
+				in
+				    DistinctRows
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

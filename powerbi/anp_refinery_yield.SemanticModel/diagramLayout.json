@@ -37,12 +37,37 @@
         {
           "location": {
             "x": 568,
-            "y": 36
+            "y": 72
           },
-          "nodeIndex": "refinery_lookup",
-          "nodeLineageTag": "b3f6c8ad-dbe0-4cc2-bb9c-90df0b9d52b5",
+          "nodeIndex": "dim_product",
+          "nodeLineageTag": "151f6f50-79f1-41d8-a392-ec4c2014a3f2",
           "size": {
-            "height": 176,
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 60
+          },
+          "nodeIndex": "dim_refinery",
+          "nodeLineageTag": "f0b14261-76e6-4275-a43e-f50f8a236096",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 24
+          },
+          "nodeIndex": "dim_calendar",
+          "size": {
+            "height": 200,
             "width": 234
           },
           "zIndex": 0

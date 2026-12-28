@@ -106,3 +106,39 @@ Both are UTF-8 with BOM, semicolon-separated, CRLF line endings. The file names 
 **Refinery PDFs (added 2026-12-27):** one PDF per refinery with output in the year to date, saved in `reports/YYYY-MM/`. Each one has the line of the refinery, the line of all refineries as a reference, and the product mix of the refinery. The refinery line is copied from the general report, so both reports always show the same figures. When the refinery has no output in the month, the shares of the month are blank.
 
 **Versioning:** generated PDFs are not versioned, except two samples of 2026-10: the general report and the report of REPLAN, the refinery with the largest output.
+
+## D9 - Data license confirmed (2026-12-27)
+
+**License:** checked on 2026-12-19. The dados.gov.br record of the dataset *Processamento de petróleo e produção de derivados* lists Creative Commons Attribution (no version stated), and both files used here are resources of that record. Decree 8,777/2016 makes federal open data free to use, requiring only credit to the source. Two general notices of the ANP website are more restrictive (a CC BY-ND 3.0 footer for site content, and terms that allow non-profit reproduction with source citation and no use of the ANP mark); the license of the dataset is taken as the one that applies to the files. This is a reading of public sources, not legal advice.
+
+**Impact:** replaces the license paragraph of D2. Raw and processed data can be redistributed with credit to the ANP, a link, the download date and the list of changes. They stay out of the Git history because of their size and monthly replacement; whether the raw files are also published as release assets is decided at the release. Derived data is shared under CC BY 4.0. No ANP logo or visual identity is used, and the project states that it is not affiliated with the ANP.
+
+## D10 - Power BI file format (2026-12-27)
+
+**Format:** the report is developed and versioned as a Power BI project (`.pbip`, Power BI Desktop 2.161.851.0, December 2026). Queries, tables, relationships and measures are stored as text (TMDL) and pages as JSON, so each commit shows what changed. A `.pbix` with the data included is published only as a release asset, for readers who just want to open the report.
+
+**Data in the project folder:** the `.pbip` keeps a local copy of the data in `.pbi/cache.abf`. This file and `localSettings.json` are listed in `.gitignore`, so the repository holds the model without data. After cloning, the reader sets the `DataFolder` parameter to the local `data\` folder and refreshes.
+
+**File settings:** model language and import locale English (United States), automatic date/time off, automatic detection of relationships off.
+
+## D11 - Power BI data model (2026-12-27)
+
+**Sources:** the two history files (D6) and the refinery lookup table (D3), read through the `DataFolder` parameter with explicit column types.
+
+**Tables:**
+
+| Table | Rows | Content |
+| --- | --- | --- |
+| `fact_production` | 34,931 | One row per month, refinery and product: `month_start`, `refinery_key`, `PRODUTO`, `PRODUÇÃO` |
+| `fact_processing` | 7,011 | One row per month, refinery and feedstock: `month_start`, `refinery_key`, `MATÉRIA PRIMA`, `PROCESSADO` |
+| `dim_refinery` | 18 | Refinery key and state, from the lookup table |
+| `dim_product` | 15 | Product names found in `fact_production` |
+| `dim_calendar` | 4,018 | One row per day from 2016-01-01 to the last day of the latest year with data (2026-12-31) |
+
+**Refinery key:** each fact table is merged with the lookup rows of its own source file (`source_file`). Without this filter, the 17 refineries with the same name in both files would match twice and their rows would be duplicated. The published name is not kept in the fact tables of the model, because it differs between the two files for one refinery (D3) and would filter only one of them. It stays in the history files.
+
+**Dates:** `month_start` is the first day of the month, built from `ANO` and `MONTH_NUM`. The calendar has complete years because time intelligence functions need them, so it contains November and December 2026, which have no data. The column `in_data_window` is true up to the last day of the latest month with data and is used to compare equal periods. Month labels follow the source (`JAN` to `DEZ`, D2).
+
+**Relationships:** one-to-many, single direction: `dim_calendar` and `dim_refinery` filter both fact tables, `dim_product` filters `fact_production` only. The two fact tables are not related to each other. Feedstock stays in `fact_processing`, since it has no counterpart in output.
+
+**Not loaded:** the lookup table and the import check query exist only in Power Query.

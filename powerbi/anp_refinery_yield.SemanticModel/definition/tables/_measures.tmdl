@@ -7,7 +7,7 @@ table _measures
 
 		annotation PBI_FormatHint = {"isCustom":true}
 
-	measure 'Processed volume' = sum(fact_processing[PROCESSADO])
+	measure 'Processed volume' = SUM(fact_processing[PROCESSADO])
 		formatString: #,0
 		lineageTag: bbacaece-1804-4589-a4c9-5e04f93d7cc9
 
@@ -24,6 +24,7 @@ table _measures
 			REMOVEFILTERS(dim_product))
 			```
 		formatString: 0.000
+		isHidden
 		lineageTag: 5f2d2bca-0945-4685-99a8-3efa77c5dfe6
 
 		annotation PBI_FormatHint = {"isCustom":true}
@@ -75,6 +76,191 @@ table _measures
 			)
 		formatString: 0.0%
 		lineageTag: 7559e6cd-b958-4102-accc-10695a8562e3
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Last data date' =
+			
+			CALCULATE(
+			    MAX(dim_calendar[Date]),
+			    REMOVEFILTERS(dim_calendar),
+			    dim_calendar[in_data_window] = true()
+			)
+		formatString: yyyy-mm-dd
+		lineageTag: db95f2ce-a3ab-43ce-b22a-e5a4c5258f77
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output YTD' =
+			
+			IF(
+			    MIN(dim_calendar[Date]) <= [Last data date],
+			    CALCULATE([Output volume], DATESYTD(dim_calendar[Date]))
+			)
+		formatString: #,0
+		lineageTag: 7d326f64-1955-48c8-b1ba-432d5b2e5ba3
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output PY' =
+			
+			CALCULATE(
+			    [Output volume],
+			    CALCULATETABLE(
+			        SAMEPERIODLASTYEAR(dim_calendar[Date]),
+			        dim_calendar[in_data_window] = TRUE()
+			    )
+			)
+		formatString: #,0
+		lineageTag: 16b0e025-3b4e-492b-bc3d-ef2f43a6836e
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output vs PY %' =
+			
+			IF(
+			    HASONEVALUE(dim_calendar[year]),
+			    DIVIDE([Output volume] - [Output PY], [Output PY])
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: d9a5a005-32eb-4f29-ab94-ee7970bc3284
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output YTD PY' =
+			
+			CALCULATE(
+			    [Output YTD],
+			    CALCULATETABLE(
+			        SAMEPERIODLASTYEAR(dim_calendar[Date]),
+			        dim_calendar[in_data_window] = TRUE()
+			    )
+			)
+		formatString: #,0
+		lineageTag: 17feb2cf-3b01-4360-9a26-0b5e60d3eac8
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output YTD vs PY %' = DIVIDE([Output YTD] - [Output YTD PY], [Output YTD PY])
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: c027035f-183f-4f96-9ce1-ab76c0fe2bb4
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output 12M' =
+			
+			VAR EndDate = MIN(MAX(dim_calendar[Date]), [Last data date])
+			RETURN
+			IF(
+			    MIN(dim_calendar[Date]) <= [Last data date]
+			        && EndDate >= DATE(2016, 12, 31),
+			    CALCULATE(
+			        [Output volume],
+			        DATESINPERIOD(dim_calendar[Date], EndDate, -12, MONTH)
+			    )
+			)
+		formatString: #,0
+		lineageTag: 0f875d1b-a1b1-451c-bbf1-501d97f9fa5c
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output 12M vs PY %' =
+			
+			VAR Previous =
+			    CALCULATE(
+			        [Output 12M],
+			        CALCULATETABLE(
+			            SAMEPERIODLASTYEAR(dim_calendar[Date]),
+			            dim_calendar[in_data_window] = TRUE()
+			        )
+			    )
+			RETURN
+			    DIVIDE([Output 12M] - Previous, Previous)
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 43c0a1a4-12c0-4084-a4bd-86ad3f4a163a
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Processed YTD' =
+			
+			IF(
+			    MIN(dim_calendar[Date]) <= [Last data date],
+			    CALCULATE([Processed volume], DATESYTD(dim_calendar[Date]))
+			)
+		formatString: #,0
+		lineageTag: ce16dd49-f101-43d9-9fa9-a84226e9439b
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'YTD ratio' =
+			
+			CALCULATE(
+			    DIVIDE([Output YTD], [Processed YTD]),
+			    REMOVEFILTERS(dim_product)
+			)
+		formatString: 0.000
+		isHidden
+		lineageTag: bd6bea31-6696-4060-84c6-47992390b833
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Yield YTD' =
+			
+			VAR InBandRefineries =
+			    FILTER(
+			        VALUES(dim_refinery[refinery_key]),
+			        [YTD ratio] >= 0.75 && [YTD ratio] <= 1.25
+			    )
+			RETURN
+			    DIVIDE(
+			        CALCULATE([Output YTD], InBandRefineries),
+			        CALCULATE([Processed YTD], InBandRefineries)
+			    )
+		formatString: 0.000
+		lineageTag: 8dc73def-5846-4052-bdb0-590b51f6f0eb
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Yield YTD PY' =
+			
+			CALCULATE(
+			    [Yield YTD],
+			    CALCULATETABLE(
+			        SAMEPERIODLASTYEAR(dim_calendar[Date]),
+			        dim_calendar[in_data_window] = TRUE()
+			    )
+			)
+		formatString: 0.000
+		lineageTag: 0abdacb0-0dd3-4dfd-afb4-5f7e88a254db
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Mix share PY' = ```
+			
+			CALCULATE(
+			    [Mix share],
+			    CALCULATETABLE(
+			        SAMEPERIODLASTYEAR(dim_calendar[Date]),
+			        dim_calendar[in_data_window] = TRUE()   
+			    )
+			)
+			```
+		formatString: 0.0%
+		lineageTag: 3fa744a2-6493-440d-947f-80df5bf66eaa
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Mix share change (pp)' = ```
+			
+			VAR HasPreviousYear = CALCULATE([Output PY], REMOVEFILTERS(dim_product)) > 0
+			VAR HasProduct = NOT(ISBLANK([Mix share]) && ISBLANK([Mix share PY]))
+			RETURN
+			IF(
+			    HASONEVALUE(dim_calendar[year]) && HasPreviousYear && HasProduct, 
+			    ([Mix share] - [Mix share PY]) * 100)
+			```
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 9c7b1d43-d480-473c-b97d-7ed0e608cf7b
 
 		annotation PBI_FormatHint = {"isCustom":true}
 

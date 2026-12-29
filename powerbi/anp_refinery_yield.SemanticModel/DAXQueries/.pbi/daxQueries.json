@@ -2,7 +2,9 @@
   "version": "1.0.0",
   "tabOrder": [
     "model_check",
-    "measure_check"
+    "measure_check",
+    "time_check",
+    "yield_mix_check"
   ],
-  "defaultTab": "measure_check"
+  "defaultTab": "yield_mix_check"
 }

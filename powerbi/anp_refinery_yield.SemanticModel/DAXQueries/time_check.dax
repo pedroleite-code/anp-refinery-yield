@@ -1,0 +1,35 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+	dim_calendar[year],
+	"ytd", ROUND([Output YTD], 0),
+	"py", ROUND([Output PY], 0),
+	"vs_py_x10000", ROUND([Output vs PY %] * 10000, 0),
+	"m12", ROUND([Output 12M], 0),
+	"m12_vs_py_x10000", ROUND([Output 12M vs PY %] * 10000, 0)
+)
+ORDER BY dim_calendar[year]
+
+EVALUATE
+{
+	(1, "last month with data", YEAR([Last data date]) * 100 + MONTH([Last data date])),
+    (2, "no filter: YTD", ROUND([Output YTD], 0)),
+    (3, "no filter: YTD previous year", ROUND([Output YTD PY], 0)),
+    (4, "no filter: YTD vs PY x10000", ROUND([Output YTD vs PY %] * 10000, 0)),
+    (5, "no filter: 12M", ROUND([Output 12M], 0)),
+    (6, "no filter: 12M vs PY x10000", ROUND([Output 12M vs PY %] * 10000, 0)),
+    (7, "2020-06: YTD", ROUND(CALCULATE([Output YTD], dim_calendar[year] = 2020, dim_calendar[month_num] = 6), 0)),
+    (8, "2020-06: YTD previous year", ROUND(CALCULATE([Output YTD PY], dim_calendar[year] = 2020, dim_calendar[month_num] = 6), 0)),
+    (9, "2020-06: vs PY x10000", ROUND(CALCULATE([Output vs PY %], dim_calendar[year] = 2020, dim_calendar[month_num] = 6) * 10000, 0)),
+    (10, "2026-10: vs PY x10000", ROUND(CALCULATE([Output vs PY %], dim_calendar[year] = 2026, dim_calendar[month_num] = 10) * 10000, 0)),
+    (11, "2026-11: YTD, PY and 12M blank (1 = yes)", INT(CALCULATE(
+        ISBLANK([Output YTD]) && ISBLANK([Output PY]) && ISBLANK([Output 12M]),
+        dim_calendar[year] = 2026, dim_calendar[month_num] = 11))),
+    (12, "2016-11: 12M blank (1 = yes)", INT(CALCULATE(
+        ISBLANK([Output 12M]),
+        dim_calendar[year] = 2016, dim_calendar[month_num] = 11))),
+    (13, "2016: PY and YTD PY blank (1 = yes)", INT(CALCULATE(
+        ISBLANK([Output PY]) && ISBLANK([Output YTD PY]),
+        dim_calendar[year] = 2016))),
+    (14, "no filter: vs PY blank (1 = yes)", INT(ISBLANK([Output vs PY %])))
+}
+ORDER BY [Value1]

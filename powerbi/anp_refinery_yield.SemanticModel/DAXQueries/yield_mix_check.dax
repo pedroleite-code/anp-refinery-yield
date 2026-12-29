@@ -1,0 +1,40 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+	dim_calendar[year],
+	"yield_x10000", ROUND([Yield] * 10000, 0),
+	"yield_ytd_x10000", ROUND([Yield YTD] * 10000, 0),
+    "yield_ytd_py_x10000", ROUND([Yield YTD PY] * 10000, 0)
+)
+ORDER BY dim_calendar[year]
+
+EVALUATE
+CALCULATETABLE(
+	SUMMARIZECOLUMNS(
+		dim_product[PRODUTO],
+		"share_x10000", ROUND([Mix share] * 10000, 0),
+        "share_py_x10000", ROUND([Mix share PY] * 10000, 0),
+        "change_pp_x100", ROUND([Mix share change (pp)] * 100, 0)
+    ),
+    dim_calendar[year] = 2026
+)
+ORDER BY dim_product[PRODUTO]
+
+EVALUATE
+{
+	(1, "no filter: yield YTD x10000", ROUND([Yield YTD] * 10000, 0)),
+    (2, "2016-01: yield YTD x10000", ROUND(CALCULATE([Yield YTD], dim_calendar[year] = 2016, dim_calendar[month_num] = 1) * 10000, 0)),
+    (3, "2020-06: yield YTD x10000", ROUND(CALCULATE([Yield YTD], dim_calendar[year] = 2020, dim_calendar[month_num] = 6) * 10000, 0)),
+    (4, "2020-06: yield YTD PY x10000", ROUND(CALCULATE([Yield YTD PY], dim_calendar[year] = 2020, dim_calendar[month_num] = 6) * 10000, 0)),
+    (5, "sum of yield YTD over 130 months x1000000", SUMX(
+        CROSSJOIN(VALUES(dim_calendar[year]), VALUES(dim_calendar[month_num])),
+        ROUND([Yield YTD] * 1000000, 0))),
+    (6, "2020-06: diesel yield YTD x10000", ROUND(CALCULATE([Yield YTD], dim_product[PRODUTO] = "ÓLEO DIESEL", dim_calendar[year] = 2020, dim_calendar[month_num] = 6) * 10000, 0)),
+    (7, "2020-06: jet fuel change pp x100", ROUND(CALCULATE([Mix share change (pp)], dim_product[PRODUTO] = "QUEROSENE DE AVIAÇÃO", dim_calendar[year] = 2020, dim_calendar[month_num] = 6) * 100, 0)),
+    (8, "2016: mix change blank (1 = yes)", INT(CALCULATE(
+        ISBLANK([Mix share change (pp)]),
+        dim_product[PRODUTO] = "ÓLEO DIESEL", dim_calendar[year] = 2016))),
+    (9, "2026-11: yield YTD blank (1 = yes)", INT(CALCULATE(
+        ISBLANK([Yield YTD]),
+        dim_calendar[year] = 2026, dim_calendar[month_num] = 11)))
+}
+ORDER BY [Value1]

@@ -160,3 +160,20 @@ All measures are explicit and stored in the table `_measures`, which holds no da
 **Classification:** the band is tested for each refinery-year, never on a total. A total that is in the band can include refineries that are not. The class of a month is the class of its full year, so a month is not excluded for a single unusual value. For the current year the class uses the months available (D5) and can change at the next load.
 
 **Reading `Yield`:** it is shown as a ratio, not as a percentage, because it is not an efficiency limited to 100% (D1). It is blank when no selected refinery-year is in the band. For a refinery over several years, it covers only its in-band years. With a product selected, it is the volume of that product per volume processed in the in-band refinery-years.
+
+## D13 - Power BI time intelligence (2026-12-28)
+
+**Reference month:** the last month with data in the selection. With nothing selected, or with the current year selected, it is the latest month loaded. Months after it (November and December 2026) are blank in every time measure.
+
+**Equal periods:** comparisons with the previous year shift only the dates that have data (`in_data_window`, D11). The first ten months of 2026 are compared with the first ten months of 2025 (+2.1%), not with the whole of 2025, which would show a fall of 14.4%.
+
+| Measure | Definition |
+| --- | --- |
+| `Output YTD`, `Processed YTD` | Volume from January to the reference month |
+| `Output PY`, `Output vs PY %` | Same period of the previous year, and change. The change is blank when more than one year is selected |
+| `Output YTD PY`, `Output YTD vs PY %` | January to the same month of the previous year, and change |
+| `Output 12M`, `Output 12M vs PY %` | Twelve months ending in the reference month, and change against the twelve months before them. Blank until December 2016, when the first full window is available |
+| `Yield YTD`, `Yield YTD PY` | Yield from January to the reference month, and the same for the previous year |
+| `Mix share PY`, `Mix share change (pp)` | Share in the same period of the previous year, and difference in percentage points. The difference is blank when more than one year is selected |
+
+**Two yields:** `Yield` (D12) covers the selected period and takes the class of each refinery from its full year. `Yield YTD` classifies each refinery on its volumes from January to the reference month, as the monthly PDF does (D8), so both documents show the same figure for the same month. In December, and in the latest month loaded, the YTD figure equals the annual yield. In other months the two can differ, and each visual states which one it shows.

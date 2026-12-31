@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "fd5378e152a862a02e84",
+  "position": {
+    "x": 960,
+    "y": 307,
+    "z": 1009,
+    "height": 44,
+    "width": 176,
+    "tabOrder": 1009
+  },
+  "visual": {
+    "visualType": "advancedSlicerVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "trend_button"
+                    }
+                  },
+                  "Property": "option"
+                }
+              },
+              "queryRef": "trend_button.option",
+              "nativeQueryRef": "option"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {}
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "87c8e8c0161b48414c1a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "trend_button"
+              }
+            },
+            "Property": "option"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

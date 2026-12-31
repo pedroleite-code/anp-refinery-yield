@@ -198,7 +198,7 @@ The report has seven pages, designed for 1920 x 1080 except the tooltip. Titles 
 
 **Trend:** monthly charts open with the monthly values only, and a button adds the 12-month trend. The trend is a rolling 12-month figure, not a straight line: a straight line would suggest steady growth, while output has been flat since late 2023.
 
-**Partial year:** 2026 has data through October. It is marked with an asterisk where it appears next to full years, and it is compared only with the same months of 2025 (D13).
+**Partial year:** 2026 has data through October. The footer of each main page says so, and 2026 is compared only with the same months of 2025 (D13).
 
 **Color:** blue is the main color. Copper marks the lowest and highest values, falls, and yields below 1. In the yield table, blue and copper mean above and below 1, not good and bad, and the legend says so. The colors, fonts, borders and shadows come from the theme file `powerbi/theme/anp_dark_theme.json`.
 

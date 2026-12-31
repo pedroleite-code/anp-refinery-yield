@@ -902,6 +902,16 @@
     },
     "cardVisual": {
       "*": {
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "subTitle": [
+          {
+            "show": false
+          }
+        ],
         "value": [
           {
             "$id": "default",
@@ -931,6 +941,14 @@
           {
             "$id": "default",
             "show": false
+          }
+        ],
+        "referenceLabelLayout": [
+          {
+            "valueArea": 65,
+            "customizePadding": true,
+            "outerPadding": 0,
+            "labelSpace": 0
           }
         ],
         "referenceLabelTitle": [
@@ -1121,6 +1139,16 @@
             "show": false
           }
         ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "subTitle": [
+          {
+            "show": false
+          }
+        ],
         "header": [
           {
             "show": true,
@@ -1181,6 +1209,16 @@
           }
         ],
         "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "subTitle": [
           {
             "show": false
           }
@@ -1326,6 +1364,16 @@
             "show": false
           }
         ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "subTitle": [
+          {
+            "show": false
+          }
+        ],
         "fill": [
           {
             "$id": "default",
@@ -1463,6 +1511,16 @@
           }
         ],
         "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "subTitle": [
           {
             "show": false
           }
@@ -1624,6 +1682,16 @@
             "show": false
           }
         ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "subTitle": [
+          {
+            "show": false
+          }
+        ],
         "fill": [
           {
             "$id": "default",
@@ -1761,6 +1829,16 @@
           }
         ],
         "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "subTitle": [
           {
             "show": false
           }

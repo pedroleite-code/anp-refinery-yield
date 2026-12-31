@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "ANP_refinery_dark7513667631396926.json",
+      "name": "ANP_refinery_dark2054695975112435.json",
       "reportVersionAtImport": {
         "visual": "2.16.0",
         "report": "3.5.0",
@@ -65,8 +65,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "ANP_refinery_dark7513667631396926.json",
-          "path": "ANP_refinery_dark7513667631396926.json",
+          "name": "ANP_refinery_dark2054695975112435.json",
+          "path": "ANP_refinery_dark2054695975112435.json",
           "type": "CustomTheme"
         }
       ]

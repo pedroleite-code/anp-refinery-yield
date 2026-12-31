@@ -425,7 +425,7 @@ table _measures
 	measure 'Selected refinery' = SELECTEDVALUE(dim_refinery[refinery_key], "All refineries")
 		lineageTag: 45f94668-3c80-4cf4-848b-9d7a417ec522
 
-	measure 'Data through' = "Data through" & FORMAT([Last data date], "yyyy-mm")
+	measure 'Data through' = "Data through " & FORMAT([Last data date], "yyyy-mm")
 		lineageTag: dc010854-19f6-4c8d-97dd-f8fddd6ba169
 
 	column placeholder

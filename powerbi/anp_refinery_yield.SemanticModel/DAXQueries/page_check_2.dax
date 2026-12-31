@@ -1,0 +1,44 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+	dim_calendar[month_start],
+	"low", [Output low],
+	"high", [Output high]
+)
+ORDER BY dim_calendar[month_start]
+
+EVALUATE
+SUMMARIZECOLUMNS(
+	dim_calendar[month_start],
+	TREATAS({"QUEROSENE DE AVIAÇÃO"}, dim_product[PRODUTO]),
+	"low", [Mix share low],
+	"high", [Mix share high]
+)
+ORDER BY dim_calendar[month_start]
+
+EVALUATE
+SUMMARIZECOLUMNS(
+	dim_calendar[year],
+	"low_or_high", [Yield low or high]
+)
+ORDER BY dim_calendar[year]
+
+EVALUATE
+{
+    (1, "2026: yield all years x10000", ROUND(CALCULATE([Yield all years], dim_calendar[year] = 2026) * 10000, 0)),
+    (2, "REPLAN 2026: yield all refineries x10000", ROUND(CALCULATE([Yield all refineries], dim_refinery[refinery_key] = "REPLAN", dim_calendar[year] = 2026) * 10000, 0)),
+    (3, "REPLAN 2026: diesel share, all refineries x10000", ROUND(CALCULATE([Mix share all refineries], dim_refinery[refinery_key] = "REPLAN", dim_product[PRODUTO] = "ÓLEO DIESEL", dim_calendar[year] = 2026) * 10000, 0)),
+    (4, "REPLAN 2026: share of national output x10000", ROUND(CALCULATE([Refinery share YTD], dim_refinery[refinery_key] = "REPLAN", dim_calendar[year] = 2026) * 10000, 0)),
+    (5, "REPLAN 2026: rank", CALCULATE([Refinery rank YTD], dim_refinery[refinery_key] = "REPLAN", dim_calendar[year] = 2026)),
+    (6, "REFAP 2026: rank", CALCULATE([Refinery rank YTD], dim_refinery[refinery_key] = "REFAP", dim_calendar[year] = 2026)),
+    (7, "2026: refineries with output", CALCULATE([Refineries with output], dim_calendar[year] = 2026)),
+    (8, "2026: refineries in band", CALCULATE([Refinery-years in band], dim_calendar[year] = 2026))
+}
+ORDER BY [Value1]
+
+EVALUATE
+ROW(
+    "data_through", [Data through],
+    "no_filter", [Selected refinery],
+    "with_filter", CALCULATE([Selected refinery], dim_refinery[refinery_key] = "REPLAN")
+)
+

@@ -4,7 +4,7 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 1195.1665421738812,
+        "x": 461.92177802592784,
         "y": 0
       },
       "nodes": [
@@ -78,6 +78,18 @@
             "y": 24
           },
           "nodeIndex": "_measures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704,
+            "y": 24
+          },
+          "nodeIndex": "trend_button",
           "size": {
             "height": 200,
             "width": 234

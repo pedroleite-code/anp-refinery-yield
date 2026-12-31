@@ -203,3 +203,23 @@ The report has seven pages, designed for 1920 x 1080 except the tooltip. Titles 
 **Color:** blue is the main color. Copper marks the lowest and highest values, falls, and yields below 1. In the yield table, blue and copper mean above and below 1, not good and bad, and the legend says so. The colors, fonts, borders and shadows come from the theme file `powerbi/theme/anp_dark_theme.json`.
 
 **Source note:** every main page names the ANP as the source and states that the project is not affiliated with it (D9). No ANP logo is used.
+
+## D15 - Measures for the pages (2026-12-31)
+
+These measures support the pages in D14. The base definitions (D12, D13) do not change.
+
+**Product groups:** `dim_product` has a column `product_group` with the six largest products and `OTHER` for the remaining nine (8.3% of output in 2026). It is used only where all products share one chart. The published product names are kept in `PRODUTO`.
+
+| Measure | Definition |
+| --- | --- |
+| `Output trend`, `Mix share trend` | Rolling 12-month monthly average of output, and rolling 12-month share. Blank unless the trend button is on (`trend_button`, a table with no relationships) |
+| `Mix share 12M` | Product output over 12 months / total output over the same 12 months. It is not the average of 12 monthly shares |
+| `Output low`, `Output high`, `Mix share low`, `Mix share high` | The value of the month with the lowest or highest figure among the months shown. Blank in all other months |
+| `Yield low or high` | The same for the years with the lowest and highest yield |
+| `Yield all years` | Yield of the whole period, used as a reference line |
+| `Yield all refineries`, `Mix share all refineries` | The same measure without the refinery filter, used to compare one refinery with the total |
+| `Refinery share YTD`, `Refinery rank YTD` | Share of national output from January to the reference month, and position among all refineries |
+| `Refineries with output` | Refineries with output above zero in the selection |
+| `Selected refinery`, `Data through` | Texts for titles |
+
+**Lowest and highest:** when several months share the lowest or highest value, the first one is marked. For refineries that stopped producing, the lowest month can be zero.

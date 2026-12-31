@@ -19,6 +19,7 @@ ref table dim_refinery
 ref table dim_product
 ref table dim_calendar
 ref table _measures
+ref table trend_button
 
 ref cultureInfo en-US
 

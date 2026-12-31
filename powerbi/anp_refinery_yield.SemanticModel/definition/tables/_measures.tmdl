@@ -264,6 +264,170 @@ table _measures
 
 		annotation PBI_FormatHint = {"isCustom":true}
 
+	measure 'Output trend' =
+			
+			IF(
+			    ISFILTERED(trend_button[option]),
+			    DIVIDE([Output 12M], 12)
+			)
+		formatString: #,0
+		lineageTag: f8477b79-322d-485d-9fcf-a24578c3b115
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Mix share 12M' =
+			
+			DIVIDE(
+			    [Output 12M],
+			    CALCULATE([Output 12M], REMOVEFILTERS(dim_product))
+			)
+		formatString: 0.0%
+		lineageTag: fd65a260-07ff-4812-960d-e94d32fa9d93
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Mix share trend' =
+			
+			IF(
+			    ISFILTERED(trend_button[option]),
+			    [Mix share 12M]
+			)
+		formatString: 0.0%
+		lineageTag: b7942a34-0015-4ebe-8487-777147fe4dbb
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output low' = ```
+			
+			VAR MonthValues = 
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(dim_calendar[month_start]), "value", [Output volume]),
+			        ALLSELECTED(dim_calendar)
+			    )
+			VAR WithData = FILTER(MonthValues, NOT ISBLANK([value]))
+			VAR LowMonth = MINX(TOPN(1, WithData, [value], ASC), dim_calendar[month_start])
+			RETURN
+			    IF(SELECTEDVALUE(dim_calendar[month_start]) = LowMonth, [Output volume])
+			
+			    
+			```
+		formatString: #,0
+		lineageTag: 4f9bbaba-89b3-4972-b36f-9f69a433d3dc
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Output high' =
+			
+			VAR MonthValues =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(dim_calendar[month_start]), "value", [Output volume]),
+			        ALLSELECTED(dim_calendar)
+			    )
+			VAR WithData = FILTER(MonthValues, NOT ISBLANK([value]))
+			VAR HighMonth = MINX(TOPN(1, WithData, [value], DESC), dim_calendar[month_start])
+			RETURN
+			    IF(SELECTEDVALUE(dim_calendar[month_start]) = HighMonth, [Output volume])
+		formatString: #,0
+		lineageTag: 843e697d-1629-4544-8b5a-264f46161f3e
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Mix share low' =
+			
+			VAR MonthValues =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(dim_calendar[month_start]), "value", [Mix share]),
+			        ALLSELECTED(dim_calendar)
+			    )
+			VAR WithData = FILTER(MonthValues, NOT ISBLANK([value]))
+			VAR LowMonth = MINX(TOPN(1, WithData, [value], ASC), dim_calendar[month_start])
+			RETURN
+			    IF(SELECTEDVALUE(dim_calendar[month_start]) = LowMonth, [Mix share])
+		formatString: 0.0%
+		lineageTag: 5c7c97da-bf06-4f3f-8a66-b92562e8443d
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Mix share high' =
+			
+			VAR MonthValues =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(dim_calendar[month_start]), "value", [Mix share]),
+			        ALLSELECTED(dim_calendar)
+			    )
+			VAR WithData = FILTER(MonthValues, NOT ISBLANK([value]))
+			VAR HighMonth = MINX(TOPN(1, WithData, [value], DESC), dim_calendar[month_start])
+			RETURN
+			    IF(SELECTEDVALUE(dim_calendar[month_start]) = HighMonth, [Mix share])
+		formatString: 0.0%
+		lineageTag: ec83ab88-c093-4252-8a9a-07eef6533fbf
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Yield low or high' =
+			
+			VAR YearValues =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(dim_calendar[year]), "value", [Yield]),
+			        ALLSELECTED(dim_calendar)
+			    )
+			VAR WithData = FILTER(YearValues, NOT ISBLANK([value]))
+			VAR LowYear = MINX(TOPN(1, WithData, [value], ASC), dim_calendar[year])
+			VAR HighYear = MINX(TOPN(1, WithData, [value], DESC), dim_calendar[year])
+			RETURN
+			    IF(SELECTEDVALUE(dim_calendar[year]) IN {LowYear, HighYear}, [Yield])
+		formatString: 0.000
+		lineageTag: 0769a308-1368-4162-9885-c57484f87af5
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Yield all years' = CALCULATE([Yield], REMOVEFILTERS(dim_calendar))
+		formatString: 0.000
+		lineageTag: 0ecc5dba-710c-47fc-ae4a-e15a1e1767e2
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Yield all refineries' = CALCULATE([Yield], REMOVEFILTERS(dim_refinery))
+		formatString: 0.000
+		lineageTag: 29379b09-6443-4c24-b9c5-1d7599b250a9
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Mix share all refineries' = CALCULATE([Mix share], REMOVEFILTERS(dim_refinery))
+		formatString: 0.0%
+		lineageTag: caa5e479-f128-4678-a66c-1f33377901fc
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Refinery share YTD' = DIVIDE([Output YTD], CALCULATE([Output YTD], REMOVEFILTERS(dim_refinery)))
+		formatString: 0.0%
+		lineageTag: 6f8b0316-4088-435c-95ee-9d065729b39e
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Refineries with output' = COUNTROWS(FILTER(VALUES(dim_refinery[refinery_key]), [Output volume] > 0))
+		formatString: 0
+		lineageTag: c7ebf9c3-0fc2-47e0-87b0-7e1b54eada45
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Refinery rank YTD' =
+			
+			IF(
+			    HASONEVALUE(dim_refinery[refinery_key]),
+			    RANKX(ALL(dim_refinery), [Output YTD])
+			)
+		formatString: 0
+		lineageTag: 171f239e-8e8c-429a-8908-8f73fc0a03f9
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Selected refinery' = SELECTEDVALUE(dim_refinery[refinery_key], "All refineries")
+		lineageTag: 45f94668-3c80-4cf4-848b-9d7a417ec522
+
+	measure 'Data through' = "Data through" & FORMAT([Last data date], "yyyy-mm")
+		lineageTag: dc010854-19f6-4c8d-97dd-f8fddd6ba169
+
 	column placeholder
 		isHidden
 		formatString: 0

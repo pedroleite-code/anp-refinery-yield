@@ -1,0 +1,32 @@
+
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        dim_product[group_order],
+        dim_product[product_group],
+        "products", COUNTROWS(dim_product),
+        "share_x10000", ROUND([Mix share] * 10000, 0)
+    ),
+    dim_calendar[year] = 2026
+)
+ORDER BY dim_product[group_order]
+
+EVALUATE
+{  
+    (1, "button off: output trend blank (1 = yes)", INT(ISBLANK([Output trend]))),
+    (2, "2026-10: output trend", ROUND(CALCULATE([Output trend], trend_button[option] = "12-month trend", dim_calendar[year] = 2026, dim_calendar[month_num] = 10), 0)),
+    (3, "2016-12: output trend", ROUND(CALCULATE([Output trend], trend_button[option] = "12-month trend", dim_calendar[year] = 2016, dim_calendar[month_num] = 12), 0)),
+    (4, "2016-11: output trend blank (1 = yes)", INT(ISBLANK(CALCULATE([Output trend], trend_button[option] = "12-month trend", dim_calendar[year] = 2016, dim_calendar[month_num] = 11)))),
+    (5, "sum of output trend over 119 months", CALCULATE(
+        SUMX(CROSSJOIN(VALUES(dim_calendar[year]), VALUES(dim_calendar[month_num])), ROUND([Output trend], 0)),
+        trend_button[option] = "12-month trend")),
+    (6, "button off: mix trend blank (1 = yes)", INT(ISBLANK(CALCULATE([Mix share trend], dim_product[PRODUTO] = "QUEROSENE DE AVIAÇÃO")))),
+    (7, "2020-12: jet fuel share 12M x10000", ROUND(CALCULATE([Mix share trend], trend_button[option] = "12-month trend", dim_product[PRODUTO] = "QUEROSENE DE AVIAÇÃO", dim_calendar[year] = 2020, dim_calendar[month_num] = 12) * 10000, 0)),
+    (8, "2026-10: jet fuel share 12M x10000", ROUND(CALCULATE([Mix share trend], trend_button[option] = "12-month trend", dim_product[PRODUTO] = "QUEROSENE DE AVIAÇÃO", dim_calendar[year] = 2026, dim_calendar[month_num] = 10) * 10000, 0)),
+    (9, "sum of jet fuel share 12M over 119 months x1000000", CALCULATE(
+        SUMX(CROSSJOIN(VALUES(dim_calendar[year]), VALUES(dim_calendar[month_num])), ROUND([Mix share trend] * 1000000, 0)),
+        trend_button[option] = "12-month trend",
+        dim_product[PRODUTO] = "QUEROSENE DE AVIAÇÃO"))
+}
+ORDER BY [Value1]
+

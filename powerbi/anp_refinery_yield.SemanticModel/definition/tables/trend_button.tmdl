@@ -1,0 +1,17 @@
+table trend_button
+	lineageTag: fa600b5c-cf9a-4699-bc61-7ee00eab43f0
+
+	column option
+		lineageTag: 0136b5b7-513a-4143-9b4f-63052919d9d9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [option]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition trend_button = calculated
+		mode: import
+		source = DATATABLE("option", STRING, {{"12-month trend"}})
+
+	annotation PBI_Id = 197d6e070aab4a2f931875b87d2b7252
+

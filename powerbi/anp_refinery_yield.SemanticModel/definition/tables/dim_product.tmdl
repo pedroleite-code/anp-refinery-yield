@@ -9,14 +9,40 @@ table dim_product
 
 		annotation SummarizationSetBy = Automatic
 
+	column product_group
+		dataType: string
+		lineageTag: 42b3877e-d0e4-4ba6-9bbf-ea0497bc5112
+		summarizeBy: none
+		sourceColumn: product_group
+		sortByColumn: group_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column group_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f3eee52-93de-48fd-a6cd-76c213302974
+		summarizeBy: none
+		sourceColumn: group_order
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_product = m
 		mode: import
 		source =
 				let
 				    Source = Table.SelectColumns(fact_production, {"PRODUTO"}),
-				    DistinctRows = Table.Distinct(Source)
-				in
-				    DistinctRows
+				    DistinctRows = Table.Distinct(Source),
+				    MainProducts = {"ÓLEO DIESEL", "GASOLINA A", "ÓLEO COMBUSTÍVEL", "GLP", "QUEROSENE DE AVIAÇÃO", "NAFTA"},
+				    AddGroup = Table.AddColumn(DistinctRows, "product_group", each if List.Contains(MainProducts, [PRODUTO]) then [PRODUTO] else "OTHER", type text),
+				    AddOrder = Table.AddColumn(AddGroup, "group_order", each if [product_group] = "OTHER" then 7 else List.PositionOf(MainProducts, [PRODUTO]) + 1, Int64.Type)
+				    in
+				    AddOrder
 
 	annotation PBI_NavigationStepName = Navigation
 

@@ -4,10 +4,10 @@
   "position": {
     "x": 1172,
     "y": 297,
-    "z": 1011,
+    "z": 12000,
     "height": 711,
     "width": 718,
-    "tabOrder": 1011
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -143,20 +143,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "95446be60220e4cda085",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_refinery"
-              }
-            },
-            "Property": "refinery_key"
-          }
-        },
-        "type": "Categorical"
-      },
       {
         "name": "bd9eaec0200246ab6807",
         "field": {

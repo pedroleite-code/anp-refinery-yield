@@ -4,10 +4,10 @@
   "position": {
     "x": 30,
     "y": 117,
-    "z": 1004,
+    "z": 5000,
     "height": 160,
     "width": 450,
-    "tabOrder": 1004
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -190,23 +190,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "044af77eb0c75268ce78",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_measures"
-              }
-            },
-            "Property": "Output YTD"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

@@ -4,5 +4,22 @@
   "displayName": "Yield",
   "displayOption": "FitToPage",
   "height": 1080,
-  "width": 1920
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "cb04b35bd193811342b6",
+      "target": "210166059d766c9a9c44",
+      "type": "NoFilter"
+    },
+    {
+      "source": "210166059d766c9a9c44",
+      "target": "7194b63b37e03a878e11",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7194b63b37e03a878e11",
+      "target": "210166059d766c9a9c44",
+      "type": "NoFilter"
+    }
+  ]
 }

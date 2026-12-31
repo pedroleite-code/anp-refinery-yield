@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "a6e5f1548341749d5785",
+  "position": {
+    "x": 30,
+    "y": 1022,
+    "z": 5000,
+    "height": 36,
+    "width": 1860,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Source: ANP, refinery output and processing data. 2026 covers January to October. Independent project, not affiliated with ANP.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#a9b3bf"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

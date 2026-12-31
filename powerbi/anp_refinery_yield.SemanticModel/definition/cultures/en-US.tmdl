@@ -814,12 +814,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "refinery": {
-			            "State": "Generated",
-			            "Weight": 0.97
-			          }
-			        },
-			        {
 			          "dim factory": {
 			            "Type": "Noun",
 			            "State": "Suggested",
@@ -830,16 +824,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "factory": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.491
-			          }
-			        },
-			        {
 			          "dim plant": {
 			            "Type": "Noun",
 			            "State": "Suggested",
@@ -847,16 +831,6 @@ cultureInfo en-US
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.485
-			          }
-			        },
-			        {
-			          "plant": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.476
 			          }
 			        }
 			      ]
@@ -986,6 +960,16 @@ cultureInfo en-US
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "Refinery": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
 			          }
 			        }
 			      ]
@@ -1735,6 +1719,16 @@ cultureInfo en-US
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.571
+			          }
+			        },
+			        {
+			          "Months": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
 			          }
 			        }
 			      ]
@@ -2730,6 +2724,16 @@ cultureInfo en-US
 			            },
 			            "Weight": 0.452
 			          }
+			        },
+			        {
+			          "Month": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -3171,16 +3175,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "year to date": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.573
-			          }
-			        },
-			        {
 			          "Output, year to date (m³)": {
 			            "State": "Suggested",
 			            "Source": {
@@ -3441,16 +3435,6 @@ cultureInfo en-US
 			            },
 			            "Weight": 0.6
 			          }
-			        },
-			        {
-			          "year to date": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.573
-			          }
 			        }
 			      ]
 			    },
@@ -3610,17 +3594,17 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "year to date": {
-			            "Type": "Noun",
+			          "Yield, year to date": {
 			            "State": "Suggested",
 			            "Source": {
-			              "Agent": "Thesaurus"
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
 			            },
-			            "Weight": 0.573
+			            "Weight": 0.9
 			          }
 			        },
 			        {
-			          "Yield, year to date": {
+			          "Year to date": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -4354,16 +4338,6 @@ cultureInfo en-US
 			            },
 			            "Weight": 0.6
 			          }
-			        },
-			        {
-			          "year to date": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.573
-			          }
 			        }
 			      ]
 			    },
@@ -4474,16 +4448,6 @@ cultureInfo en-US
 			            },
 			            "Weight": 0.6
 			          }
-			        },
-			        {
-			          "year to date": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.573
-			          }
 			        }
 			      ]
 			    },
@@ -4502,12 +4466,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "refinery": {
-			            "State": "Generated",
-			            "Weight": 0.97
-			          }
-			        },
-			        {
 			          "selected factory": {
 			            "Type": "Noun",
 			            "State": "Suggested",
@@ -4518,16 +4476,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "factory": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.491
-			          }
-			        },
-			        {
 			          "selected plant": {
 			            "Type": "Noun",
 			            "State": "Suggested",
@@ -4535,16 +4483,6 @@ cultureInfo en-US
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.485
-			          }
-			        },
-			        {
-			          "plant": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.476
 			          }
 			        }
 			      ]

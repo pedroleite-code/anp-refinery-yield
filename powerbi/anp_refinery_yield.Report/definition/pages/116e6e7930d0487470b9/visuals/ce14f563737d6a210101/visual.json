@@ -4,10 +4,10 @@
   "position": {
     "x": 30,
     "y": 663,
-    "z": 1010,
+    "z": 11000,
     "height": 345,
     "width": 1122,
-    "tabOrder": 1010
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "lineChart",
@@ -318,65 +318,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "3cde841ecd2ad0abbc04",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_calendar"
-              }
-            },
-            "Property": "year"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "e93b47be9234d695b99e",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_measures"
-              }
-            },
-            "Property": "Yield"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "eec4642fb4c09377b9a7",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_measures"
-              }
-            },
-            "Property": "Yield all years"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "43cca881e9ddba48b77a",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_measures"
-              }
-            },
-            "Property": "Yield low or high"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

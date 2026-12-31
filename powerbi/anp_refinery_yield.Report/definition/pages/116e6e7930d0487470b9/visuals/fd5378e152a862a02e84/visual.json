@@ -4,10 +4,10 @@
   "position": {
     "x": 960,
     "y": 307,
-    "z": 1009,
+    "z": 10000,
     "height": 44,
     "width": 176,
-    "tabOrder": 1009
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "advancedSlicerVisual",
@@ -41,23 +41,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "87c8e8c0161b48414c1a",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "trend_button"
-              }
-            },
-            "Property": "option"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

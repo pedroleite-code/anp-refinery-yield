@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "5855a2bed2dd9aa9b60e",
+  "displayName": "Refinery tooltip",
+  "displayOption": "FitToPage",
+  "height": 396,
+  "width": 480,
+  "visibility": "HiddenInViewMode"
+}

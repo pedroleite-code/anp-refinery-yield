@@ -177,3 +177,29 @@ All measures are explicit and stored in the table `_measures`, which holds no da
 | `Mix share PY`, `Mix share change (pp)` | Share in the same period of the previous year, and difference in percentage points. The difference is blank when more than one year is selected |
 
 **Two yields:** `Yield` (D12) covers the selected period and takes the class of each refinery from its full year. `Yield YTD` classifies each refinery on its volumes from January to the reference month, as the monthly PDF does (D8), so both documents show the same figure for the same month. In December, and in the latest month loaded, the YTD figure equals the annual yield. In other months the two can differ, and each visual states which one it shows.
+
+## D14 - Power BI pages (2026-12-29)
+
+The report has seven pages, designed for 1920 x 1080 except the tooltip. Titles and labels are in English and source terms stay as published (D2).
+
+| Page | Question it answers | Main content |
+| --- | --- | --- |
+| `Overview` | How much is produced, and at what yield? | Four cards, output by month, yield by year, output by refinery |
+| `Yield` | Which refineries yield more, and since when? | Refinery by year table, `Yield` and `Yield YTD` by month, reading notes |
+| `Yield breakdown` | Where does the yield come from? | Decomposition from the total to refinery, product and month |
+| `Product mix` | How is output divided among products? | Mix by year (share or volume), change in percentage points, monthly share of one product |
+| `Refinery detail` | What does one refinery look like? | Drill-through page, hidden from the page menu |
+| `Refinery tooltip` | What is behind one cell of the yield table? | Tooltip page (480 x 396), hidden from the page menu |
+| `Data checks` | Do the numbers match the source? | Totals and checks against the published files |
+
+**Yield wording:** pages that show yield define it as "m³ produced per m³ processed". It compares volumes and can exceed 1, so it is not presented as an efficiency (D1).
+
+**Yield by product:** the volume of one product per volume processed in the refinery. The products of a refinery add up to its yield. The source does not link a product to a type of crude oil, so the lowest level is one product, in one refinery, in one month. This is different from `Mix share`, which divides by total output.
+
+**Trend:** monthly charts open with the monthly values only, and a button adds the 12-month trend. The trend is a rolling 12-month figure, not a straight line: a straight line would suggest steady growth, while output has been flat since late 2023.
+
+**Partial year:** 2026 has data through October. It is marked with an asterisk where it appears next to full years, and it is compared only with the same months of 2025 (D13).
+
+**Color:** blue is the main color. Copper marks the lowest and highest values, falls, and yields below 1. In the yield table, blue and copper mean above and below 1, not good and bad, and the legend says so. The colors, fonts, borders and shadows come from the theme file `powerbi/theme/anp_dark_theme.json`.
+
+**Source note:** every main page names the ANP as the source and states that the project is not affiliated with it (D9). No ANP logo is used.
